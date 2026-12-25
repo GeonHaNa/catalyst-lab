@@ -1,0 +1,1076 @@
+<!DOCTYPE html>
+
+<html lang="ko">
+<head>
+<meta charset="utf-8"/>
+<meta content="width=device-width, initial-scale=1.0" name="viewport"/>
+<meta content="#0b1220" name="theme-color"/>
+<title>CATALYST LAB | 화학 시뮬레이터</title>
+<style>
+:root{--bg:#09111f;--panel:#111d30;--panel2:#17253b;--line:#263750;--text:#edf4ff;--muted:#9aacc5;--cyan:#55d6d2;--blue:#6da9ff;--purple:#b69cff;--green:#75d6a0;--amber:#ffc66d}
+*{box-sizing:border-box}body{margin:0;background:radial-gradient(circle at 80% 0%,#17294a 0,transparent 32%),var(--bg);color:var(--text);font-family:Inter,Pretendard,"Noto Sans KR",system-ui,sans-serif;min-height:100vh}
+button,input{font:inherit}button{cursor:pointer}.wrap{max-width:1180px;margin:auto;padding:24px}.top{display:flex;align-items:center;justify-content:space-between;gap:16px;margin-bottom:48px}.brand{font-weight:900;letter-spacing:2px;font-size:19px}.brand span{color:var(--cyan)}.pill{border:1px solid #31506b;color:#a8c7e9;border-radius:30px;padding:7px 12px;font-size:11px;letter-spacing:1px}
+.hero{padding:34px 0 38px}.eyebrow{color:var(--cyan);font-size:12px;letter-spacing:2px;font-weight:800}.hero h1{font-size:clamp(36px,6vw,66px);line-height:1.08;margin:14px 0}.hero p{color:var(--muted);max-width:650px;line-height:1.8}.section-head{display:flex;justify-content:space-between;align-items:end;margin:22px 0 18px}.section-head h2{margin:0;font-size:22px}.section-head small{color:var(--muted)}
+.cards{display:grid;grid-template-columns:repeat(3,1fr);gap:16px}.card{background:linear-gradient(145deg,#16243a,#101a2b);border:1px solid var(--line);border-radius:18px;padding:22px;min-height:205px;display:flex;flex-direction:column;transition:.2s;cursor:pointer}.card:hover{transform:translateY(-4px);border-color:#5b9ba8;box-shadow:0 12px 35px #0005}.num{font-size:12px;color:var(--cyan);letter-spacing:2px;font-weight:800}.card h3{font-size:20px;margin:18px 0 8px}.card p{color:var(--muted);font-size:13px;line-height:1.65;margin:0}.card .go{margin-top:auto;padding-top:20px;color:var(--cyan);font-size:13px;font-weight:700}
+footer{border-top:1px solid var(--line);margin-top:52px;padding:22px 0;color:#71839d;font-size:12px}
+.view{display:none}.view.active{display:block}.back{border:1px solid var(--line);background:#142238;color:var(--text);padding:10px 14px;border-radius:10px;margin:4px 0 22px}.title-row{display:flex;justify-content:space-between;gap:15px;align-items:start}.title-row h1{margin:5px 0 8px;font-size:clamp(27px,4vw,42px)}.sub{color:var(--muted);line-height:1.7;margin:0 0 24px}.layout{display:grid;grid-template-columns:minmax(0,1.35fr) minmax(280px,.8fr);gap:18px}.panel{background:linear-gradient(145deg,#142238,#101a2a);border:1px solid var(--line);border-radius:17px;padding:20px}.panel h3{margin:0 0 16px;font-size:15px}.stage{min-height:330px;display:flex;align-items:center;justify-content:center;position:relative;overflow:hidden;background:radial-gradient(circle at 50% 55%,#203451,#0d1727 70%);border-radius:14px;border:1px solid #243751}
+.metric{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.metric div{background:#0c1728;border:1px solid #22344d;border-radius:12px;padding:12px}.metric small{display:block;color:var(--muted);font-size:11px}.metric strong{display:block;margin-top:5px;font-size:19px}
+.control{margin:18px 0}.control label{display:flex;justify-content:space-between;gap:10px;font-size:13px;margin-bottom:9px}.control output{color:var(--cyan);font-weight:800}input[type=range]{width:100%;accent-color:var(--cyan)}.actions{display:flex;gap:8px;flex-wrap:wrap;margin-top:18px}.btn{border:0;border-radius:10px;padding:10px 14px;background:var(--cyan);color:#06202a;font-weight:800}.btn.secondary{background:#223650;color:#dbe9fb;border:1px solid #36506f}.note{font-size:12px;color:var(--muted);line-height:1.7;margin-top:14px}.tabs{display:flex;gap:8px;margin:0 0 16px}.tab{background:#15243a;border:1px solid var(--line);color:var(--muted);padding:10px 14px;border-radius:10px}.tab.active{background:#21404c;border-color:#4caeb0;color:#eaffff}
+.beaker{width:180px;height:205px;border:4px solid #b9d5e8;border-top:0;border-radius:5px 5px 28px 28px;position:relative;overflow:hidden;box-shadow:inset 0 0 20px #b7eaff22,0 12px 25px #0005}.liquid{position:absolute;bottom:0;left:0;width:100%;height:62%;background:#8ba6b9;opacity:.88;transition:background .3s,height .3s}.beaker:before{content:"";position:absolute;top:0;left:-4px;width:180px;height:4px;background:#b9d5e8}.bubble{position:absolute;border-radius:50%;background:#e9fbff88;animation:rise 2.2s infinite ease-in}.bubble:nth-child(2){left:35%;width:8px;height:8px;animation-delay:.5s}.bubble:nth-child(3){left:65%;width:5px;height:5px;animation-delay:1s}@keyframes rise{from{bottom:5%;opacity:0}30%{opacity:.8}to{bottom:90%;opacity:0}}
+.cell{display:flex;align-items:center;gap:16px}.cup{width:105px;height:145px;border:3px solid #bdd4e8;border-top:0;border-radius:0 0 15px 15px;position:relative;overflow:hidden}.cup:after{content:"";position:absolute;bottom:0;left:0;right:0;height:65%;background:#4c9c75aa}.wire{height:3px;width:55px;background:var(--amber)}.filter{width:175px;height:230px;clip-path:polygon(10% 0,90% 0,78% 100%,22% 100%);background:linear-gradient(to bottom,#d5c19b 0 22%,#777f82 22% 43%,#d9d0b5 43% 67%,#353d48 67% 100%);border:3px solid #c7d9e9;position:relative}.water-drop{width:13px;height:18px;background:#63b9ec;border-radius:70% 30% 60% 40%;transform:rotate(45deg);position:absolute;top:18px;left:calc(50% - 6px);opacity:.8}
+.crystals{display:flex;align-items:end;gap:9px;height:150px}.crystals i{display:block;width:22px;background:linear-gradient(120deg,#fff,#a8c9df,#e9f5ff);clip-path:polygon(50% 0,100% 25%,78% 100%,20% 100%,0 25%);border:1px solid white}.crystals i:nth-child(1){height:70px}.crystals i:nth-child(2){height:115px}.crystals i:nth-child(3){height:90px}.crystals i:nth-child(4){height:130px}
+.graph{width:100%;height:150px;background:#0b1728;border:1px solid #263b56;border-radius:12px;margin-top:12px}.graph svg{width:100%;height:100%}.legend{display:flex;gap:14px;flex-wrap:wrap;color:var(--muted);font-size:11px;margin-top:8px}.dot{display:inline-block;width:8px;height:8px;border-radius:50%;margin-right:5px}
+
+.formula-box{background:#0b1728;border:1px solid #29415e;border-radius:12px;padding:15px;margin:14px 0}.formula-box b{font-size:13px;color:#b8d8ef}.equation{font-size:clamp(15px,2vw,19px);padding:9px 0 13px;color:#e8f5ff;font-weight:700;letter-spacing:.2px}.calc-grid{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:0 16px}.calc-grid input[type=number],.calc-grid input:disabled{width:100%;background:#0b1728;border:1px solid #314965;color:var(--text);border-radius:9px;padding:10px}.calc-results{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin-top:12px}.calc-results div{background:#0b1728;border:1px solid #29415e;border-radius:12px;padding:13px}.calc-results small{display:block;color:var(--muted);font-size:11px}.calc-results strong{display:block;color:var(--cyan);font-size:clamp(16px,2vw,21px);margin-top:7px}.warning{border-left:3px solid var(--amber);padding-left:10px}.media-actions{display:flex;gap:9px;flex-wrap:wrap;margin:14px 0}.upload-label{display:inline-flex;align-items:center}.media-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(160px,1fr));gap:12px}.media-empty{grid-column:1/-1;border:1px dashed #3a526f;border-radius:12px;padding:24px;text-align:center;color:var(--muted);font-size:13px;line-height:1.8}.media-item{background:#0b1728;border:1px solid #2a405b;border-radius:12px;overflow:hidden;min-width:0}.media-item img,.media-item video{width:100%;height:145px;object-fit:contain;background:#050b14;display:block}.media-item .media-name{padding:8px 10px;font-size:11px;color:#c4d3e6;overflow-wrap:anywhere}.media-item button{margin:0 10px 10px;background:#263b54;border:1px solid #3a536f;color:#e6f0fc;border-radius:7px;padding:5px 9px;font-size:11px}
+
+@media(max-width:800px){.cards{grid-template-columns:repeat(2,1fr)}.layout{grid-template-columns:1fr}.top{margin-bottom:24px}.hero{padding:20px 0 28px}}
+@media(max-width:520px){.calc-grid,.calc-results{grid-template-columns:1fr}.wrap{padding:17px}.cards{grid-template-columns:1fr}.card{min-height:170px}.metric{grid-template-columns:1fr 1fr}.title-row{display:block}}
+
+/* Clean, conventional school-project website theme */
+:root{--bg:#f4f6f8;--panel:#ffffff;--panel2:#f8fafc;--line:#dce2e8;--text:#202a35;--muted:#687583;--cyan:#287f86;--blue:#3974b8;--purple:#7562a8;--green:#38865e;--amber:#a96b18}
+body{background:#f4f6f8;color:var(--text);font-family:Arial,"Noto Sans KR",sans-serif}
+.wrap{max-width:1120px;padding:28px}
+.top{margin-bottom:30px;padding-bottom:17px;border-bottom:1px solid #e0e5ea}
+.brand{letter-spacing:.4px;font-size:20px;color:#263746}.brand span{color:#287f86}
+.pill{border:1px solid #d6e0e5;color:#526675;background:#fff;border-radius:6px;letter-spacing:.2px}
+.hero{padding:26px 0 30px}.eyebrow{color:#287f86;letter-spacing:.7px}
+.hero h1{font-size:clamp(32px,5vw,52px);line-height:1.18;color:#202a35}
+.hero p,.card p,.sub{color:#687583}
+.section-head h2{font-size:21px;color:#263746}
+.cards{gap:14px}.card{background:#fff;border:1px solid #dce2e8;border-radius:10px;box-shadow:0 2px 7px #1d29350a;transition:border-color .18s,box-shadow .18s}
+.card:hover{transform:translateY(-2px);border-color:#9bbdc0;box-shadow:0 5px 14px #1d293510}
+.num{color:#287f86;letter-spacing:.6px}.card h3{color:#263746}.card .go{color:#287f86}
+.panel{background:#fff;border:1px solid #dce2e8;border-radius:10px;box-shadow:0 2px 7px #1d293508}
+.stage{background:#f1f5f7;border:1px solid #dce2e8;border-radius:8px}
+.metric div,.graph,.formula-box,.calc-grid input[type=number],.calc-grid input:disabled,.calc-results div,.media-item{background:#f7f9fa;border-color:#dce2e8;color:#263746}
+.metric strong,.calc-results strong{color:#287f86}
+.control output{color:#287f86}input[type=range]{accent-color:#287f86}
+.btn{background:#287f86;color:#fff;border-radius:7px}.btn.secondary,.back,.tab{background:#f3f6f8;color:#40515f;border:1px solid #d7e0e5;border-radius:7px}
+.tab.active{background:#e7f1f1;border-color:#9bbdc0;color:#205d62}
+.formula-box b{color:#426575}.equation{color:#263746}
+.media-empty{border-color:#cbd6dd;color:#687583}.media-item button{background:#edf1f4;border-color:#d5dee4;color:#40515f}
+footer{border-top:1px solid #dce2e8;color:#77838e}
+.org-section{margin:34px 0 12px}.org-intro{color:#687583;line-height:1.75;margin:8px 0 18px}
+.org-overview{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px;margin-bottom:14px}
+.org-card{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:17px}
+.org-card h3{margin:0 0 10px;font-size:15px;color:#263746}.org-card p{margin:5px 0;color:#53616d;font-size:14px;line-height:1.6}
+.org-card strong{color:#263746}.org-badge{display:inline-block;font-size:11px;color:#287f86;background:#eaf3f3;border-radius:4px;padding:3px 7px;margin-bottom:8px}
+.dept-grid{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.dept{background:#fff;border:1px solid #dce2e8;border-radius:9px;padding:14px;min-height:112px}
+.dept strong{display:block;font-size:14px;color:#263746;margin-bottom:8px}.dept span{font-size:13px;color:#687583;line-height:1.5}
+.org-footnote{font-size:11px;color:#89939c;margin-top:10px;line-height:1.6}
+@media(max-width:800px){.dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}.org-overview{grid-template-columns:1fr}}
+@media(max-width:520px){.wrap{padding:17px}.dept-grid{grid-template-columns:1fr}.pill{font-size:10px}}
+
+
+/* Club activity and division directory */
+.activity-section{margin:30px 0 12px}.activity-list{display:grid;grid-template-columns:1fr;gap:12px}
+.activity-item{background:#fff;border:1px solid #dce2e8;border-radius:10px;padding:17px 18px}
+.activity-item h3{margin:0 0 7px;color:#263746;font-size:16px}.activity-item p{margin:4px 0;color:#687583;font-size:13px;line-height:1.7}
+.activity-item.common{border-left:4px solid #287f86}.activity-item.event{background:#f9fbfc}
+.dept{min-height:0}.dept .leader{display:block;color:#287f86;font-size:12px;margin:0 0 8px}.dept .members{display:block;color:#53616d;font-size:13px;line-height:1.75}.dept .focus{display:block;margin-top:10px;padding-top:9px;border-top:1px solid #e8ecef;color:#687583;font-size:12px;line-height:1.65}
+.unassigned{margin-top:12px;background:#f8fafb;border:1px dashed #cbd6dd;border-radius:9px;padding:12px 14px;color:#687583;font-size:12px;line-height:1.7}
+.activity-label{font-size:11px;color:#287f86;font-weight:700;letter-spacing:.4px;margin-bottom:5px}
+@media(max-width:800px){.dept-grid{grid-template-columns:repeat(2,minmax(0,1fr))}}
+
+.grade-members{display:grid;grid-template-columns:54px 1fr;gap:7px 9px;margin:12px 0 14px;font-size:13px;line-height:1.7}
+.grade-members b{display:inline-block;color:#287f86;font-size:12px;font-weight:800;background:#eef6f6;border:1px solid #d9e9e9;border-radius:5px;padding:2px 6px;text-align:center;align-self:start}
+.grade-members span{color:#526170}
+
+/* Formula readability and interactive experiment bench */
+.formula-stack{display:grid;gap:12px;margin-top:12px}
+.equation-card{background:#f8fafb;border:1px solid #dce4e9;border-radius:10px;padding:16px 17px;min-width:0}
+.eq-kicker{font-size:10px;letter-spacing:1px;font-weight:800;color:#287f86;margin-bottom:7px}
+.eq-name{font-size:14px;font-weight:800;color:#263746;margin-bottom:12px}
+.eqline{display:flex;align-items:center;justify-content:center;gap:8px;flex-wrap:wrap;line-height:1.8;padding:8px 4px;font-size:clamp(15px,2vw,20px);font-weight:700;color:#273947}
+.species{display:inline-flex;align-items:center;justify-content:center;padding:8px 11px;border:1px solid #d5e0e6;border-radius:7px;background:white;min-height:38px;white-space:nowrap}
+.species.product{background:#eaf4f3;border-color:#c8e0dc;color:#205f5d}
+.plus{font-size:15px;color:#80909b;font-weight:600}.arrow{font-size:22px;color:#287f86;padding:0 3px}
+.eq-foot{border-top:1px solid #e5ebef;padding-top:10px;margin-top:9px;color:#687783;font-size:12px;line-height:1.65}
+.indicator-card{background:#fbfaf6}.large-eq{font-size:18px;text-align:center;font-weight:750;color:#263746;padding:7px 0;line-height:1.8}
+.fraction{display:inline-flex;vertical-align:middle;flex-direction:column;text-align:center;line-height:1.15;margin:0 4px;font-size:.88em}.fraction span:first-child{border-bottom:1px solid currentColor;padding:0 5px 3px}.fraction span:last-child{padding-top:3px}
+.formula-note{display:grid;gap:7px;background:#f5f8fa;border-left:3px solid #8aaeb1;padding:13px 15px;border-radius:6px;color:#5f6e78;font-size:12px;line-height:1.65}.formula-note b{color:#334b59;font-size:13px}
+.calc-step-heading{font-weight:800;font-size:14px;color:#2a3e4a;margin-bottom:9px}.calc-step-list{margin:0;padding-left:24px;display:grid;gap:9px}.calc-step-list li{padding:2px 0 8px 4px;border-bottom:1px solid #e4e9ed}.calc-step-list li:last-child{border:0}.calc-step-list b{display:block;font-size:13px;color:#314650;margin-bottom:4px}.calc-step-list code{display:inline-block;background:#edf3f5;border:1px solid #dbe5e9;border-radius:5px;padding:4px 7px;color:#265e64;font-size:12px;white-space:normal}.calc-step-list span{display:block;color:#65737d;font-size:12px;margin-top:5px;overflow-wrap:anywhere}
+.workshop-stage{display:block;min-height:610px;padding:12px;background:#f2f5f6;overflow:visible}
+.lab-workspace{display:grid;grid-template-columns:178px minmax(0,1fr);gap:12px;min-height:580px;height:100%}
+.tool-rack{background:#fff;border:1px solid #dce4e9;border-radius:9px;padding:12px;min-width:0}
+.tool-rack h4{margin:0 0 5px;color:#304550;font-size:13px}.tool-rack p{margin:0 0 11px;color:#78858d;font-size:10px;line-height:1.55}
+.tool-list{display:grid;gap:7px}
+.tool-card{display:grid;grid-template-columns:30px minmax(0,1fr) 10px;align-items:center;gap:7px;text-align:left;width:100%;border:1px solid #dce5e9;background:#fbfcfc;border-radius:7px;padding:8px 6px;cursor:grab;touch-action:none;user-select:none;color:#334650}
+.tool-card:active{cursor:grabbing}.tool-card:hover{border-color:#8eb7b8;background:#f4f9f8}
+.tool-symbol{display:grid;place-items:center;width:28px;height:28px;border-radius:6px;background:#eaf2f3;color:#287f86;font-weight:800;font-size:14px}
+.tool-copy{min-width:0}.tool-copy b{display:block;font-size:10px;line-height:1.35}.tool-copy small{display:block;margin-top:3px;color:#85919a;font-size:9px;line-height:1.35}.drag-mark{color:#a4afb5;font-size:13px}
+.bench-area{display:flex;flex-direction:column;min-width:0;gap:8px}
+.bench-head{display:flex;justify-content:space-between;align-items:center;gap:10px;padding:2px 3px;color:#344b57}.bench-head strong{font-size:13px}.bench-head span{font-size:10px;color:#7b8991;text-align:right}
+.bench-surface{position:relative;flex:1;min-height:450px;border:1px solid #cbd5da;border-radius:9px;overflow:hidden;background-color:#fff;background-image:linear-gradient(#edf1f2 1px,transparent 1px),linear-gradient(90deg,#edf1f2 1px,transparent 1px);background-size:24px 24px;box-shadow:inset 0 2px 5px #3446500a}
+.bench-surface:after{content:"CATALYST LAB · VIRTUAL WORKBENCH";position:absolute;right:12px;bottom:8px;color:#c5cdd1;font-size:8px;letter-spacing:1.1px;pointer-events:none}
+.bench-empty{position:absolute;inset:0;display:grid;place-content:center;text-align:center;color:#9aa7ae;font-size:13px;line-height:1.9;pointer-events:none}.bench-empty small{font-size:10px}
+.cable-layer{position:absolute;inset:0;width:100%;height:100%;z-index:1;pointer-events:none;overflow:visible}
+.lab-object{position:absolute;z-index:2;transform:translate(-50%,-50%);width:100px;min-height:70px;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:4px;padding:7px 5px;border:1px solid #d3dce1;border-radius:8px;background:#fff;box-shadow:0 3px 9px #26374317;cursor:grab;touch-action:none;user-select:none;color:#344954}
+.lab-object:active{cursor:grabbing}.lab-object.is-active-cable{outline:2px solid #287f86;outline-offset:2px}
+.object-label{font-size:9px;font-weight:750;text-align:center;line-height:1.3;max-width:100%;overflow-wrap:anywhere;color:#344954}
+.object-art{display:grid;place-items:center;position:relative}.generic-art{height:40px;width:54px;border-radius:6px;background:#edf3f4;color:#46727a;font-size:22px;font-weight:800}.generic-art.type-iodineBottle{color:#8c5a20;background:#f5eee2}.generic-art.type-carbon{color:#4f565d;background:#edf0f1}.generic-art.type-coolingBath{color:#4286aa;background:#eaf4f9}
+.beaker-art{height:66px;width:49px;border:2px solid #8ea5ae;border-top:0;border-radius:3px 3px 9px 9px;background:linear-gradient(to bottom,transparent 42%,#d5e8e9 42%);display:flex;align-items:center;justify-content:center;margin-top:3px}.beaker-art:before{content:"";position:absolute;left:-4px;right:-4px;top:0;border-top:3px solid #8ea5ae}.beaker-art i{position:absolute;bottom:0;left:0;right:0;height:58%;background:#9cc9d4aa;border-radius:0 0 6px 6px}.beaker-art.cuBeaker i{background:#5d96d7aa}.beaker-art b{z-index:1;color:#385966;font-size:10px}
+.electrode-art{height:62px;width:32px;display:flex;align-items:center;justify-content:center}.metal-strip{height:48px;width:13px;border-radius:2px;background:linear-gradient(90deg,#858d92,#dce1e4,#8e969b);border:1px solid #7e898f}.cuElectrode .metal-strip{background:linear-gradient(90deg,#9f4c24,#e49a65,#9f4c24);border-color:#96522f}.clip-top{position:absolute;top:0;width:18px;height:8px;background:#303941;border-radius:4px 4px 1px 1px}.electrode-art b{position:absolute;bottom:2px;font-size:9px;color:#344954;background:#ffffffdb;padding:1px 3px}
+.salt-art{width:68px;height:50px;position:relative}.salt-art:before{content:"";position:absolute;left:8px;right:8px;top:4px;height:35px;border:5px solid #5b8995;border-bottom:0;border-radius:18px 18px 0 0}.salt-art:after{content:"";position:absolute;left:3px;right:3px;bottom:4px;border-top:5px solid #5b8995}.salt-art b{position:absolute;bottom:0;z-index:1;font-size:8px;background:#fff;padding:0 3px;color:#50656c}
+.meter-art{width:84px;height:62px;background:#dce2e5;border:2px solid #697981;border-radius:8px;position:relative;display:flex;align-items:center;flex-direction:column;padding:5px 5px 0;box-shadow:inset 0 1px 2px #fff}.meter-display{background:#d9ead4;border:1px solid #9cb39a;color:#254b31;width:60px;height:18px;text-align:center;font:800 11px/18px monospace;border-radius:3px}.meter-brand{font-size:5px;letter-spacing:.5px;color:#50616a;margin-top:2px}.meter-dial{font-size:11px;color:#667780;margin-top:1px}
+.port{position:absolute;border:2px solid #fff;border-radius:50%;width:17px;height:17px;padding:0;display:grid;place-items:center;font-size:7px;font-weight:900;cursor:pointer;z-index:4;box-shadow:0 0 0 1px #667984}.port:hover{transform:scale(1.2)}.meter-port{bottom:-8px;width:22px;height:17px;border-radius:4px}.port-v{left:18px;background:#cf4740;color:#fff}.port-com{right:13px;background:#303941;color:#fff}.electrode-port{top:-9px;left:8px;background:#303941;color:#fff}
+.lead-art{height:35px;width:72px;position:relative}.lead-art:before{content:"";position:absolute;left:6px;right:6px;top:12px;height:6px;border-radius:8px;background:#333}.lead-art.redLead:before{background:#d84e46}.lead-art span{position:absolute;top:4px;width:10px;height:20px;border:3px solid #333;border-radius:5px}.lead-art.redLead span{border-color:#c53f39}.lead-art span:first-child{left:1px}.lead-art span:nth-child(2){right:1px}.lead-art i{position:absolute;left:31px;top:2px;height:26px;border-left:3px solid #777}
+.lead-select{font-size:8px;padding:3px 6px;background:#f1f4f5;border:1px solid #d5dfe3;border-radius:4px;color:#425761;cursor:pointer}.lead-select.selected{background:#e4f2f0;border-color:#7bb0aa;color:#205d58}
+.bench-actions{display:flex;gap:7px;flex-wrap:wrap}.bench-run,.bench-clear{border:1px solid #287f86;border-radius:6px;background:#287f86;color:#fff;font-weight:750;font-size:11px;padding:8px 11px;cursor:pointer}.bench-clear{background:#fff;color:#566771;border-color:#d1dce1}.bench-status{background:#fff;border:1px solid #e0e7ea;border-radius:6px;padding:9px 11px;min-height:38px;color:#667680;font-size:10px;line-height:1.55}.bench-status[data-kind="ok"]{border-color:#b9d9cb;background:#f3faf6;color:#31674c}.bench-status[data-kind="warn"]{border-color:#e8d7b9;background:#fffaf1;color:#865c20}
+.drag-ghost{position:fixed;z-index:9999;transform:translate(-50%,-50%);pointer-events:none;background:#287f86;color:white;border-radius:7px;padding:8px 12px;font-size:11px;font-weight:800;box-shadow:0 6px 20px #15232b33;white-space:nowrap}
+@media(max-width:850px){.workshop-stage{min-height:820px}.lab-workspace{grid-template-columns:1fr;grid-template-rows:auto 1fr;min-height:790px}.tool-list{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-rack{padding:10px}.bench-surface{min-height:430px}.tool-card{min-height:54px}}
+@media(max-width:520px){.workshop-stage{padding:8px;min-height:900px}.lab-workspace{min-height:870px}.bench-surface{min-height:450px}.tool-list{grid-template-columns:repeat(2,minmax(0,1fr))}.tool-copy small{font-size:8px}.lab-object{width:84px;min-height:64px}.meter-art{transform:scale(.9)}.species{padding:6px 8px;font-size:14px}.eqline{gap:5px}}
+
+
+.bench-live{display:flex;align-items:center;gap:8px;background:#fff;border:1px solid #dfe6e9;border-radius:6px;padding:7px 9px;color:#445760;min-height:34px}.live-swatch{width:17px;height:17px;border-radius:50%;background:#b9c8d0;border:1px solid #c7d1d5;flex:none}.bench-live strong{font-size:10px}.bench-live small{font-size:9px;color:#849198;margin-left:auto;text-align:right}
+@media(max-width:520px){.bench-live{flex-wrap:wrap}.bench-live small{width:100%;margin-left:25px;text-align:left}}
+
+
+/* Student research archive */
+.research-archive{margin-top:18px}
+.research-archive .archive-top{display:flex;justify-content:space-between;align-items:flex-start;gap:16px;margin-bottom:14px}
+.research-archive .archive-kicker{font-size:10px;letter-spacing:1.1px;font-weight:800;color:#287f86;margin-bottom:6px}
+.research-archive .archive-title{font-size:19px;font-weight:850;color:#263746;margin:0 0 5px}
+.research-archive .archive-intro{font-size:12px;line-height:1.7;color:#687783;margin:0;max-width:760px}
+.research-archive .archive-chip{display:inline-flex;align-items:center;gap:6px;background:#eef5f5;color:#286a6a;border:1px solid #d6e7e5;border-radius:20px;padding:6px 10px;font-size:10px;font-weight:750;white-space:nowrap}
+.archive-grid{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:12px}
+.archive-card{border:1px solid #dce5e9;background:#fff;border-radius:9px;padding:15px;min-width:0}
+.archive-card h4{margin:0 0 10px;color:#344b57;font-size:13px;display:flex;align-items:center;gap:7px}
+.archive-card h4 .archive-icon{display:grid;place-items:center;width:23px;height:23px;flex:none;border-radius:6px;background:#edf4f4;color:#287f86;font-size:12px}
+.archive-card ul{margin:0;padding-left:17px;display:grid;gap:8px;color:#586975;font-size:11px;line-height:1.7}
+.archive-card li::marker{color:#6d9b9b}
+.archive-evidence{margin-top:12px;border:1px solid #d8e5e8;border-left:3px solid #6e9fa0;background:#f6faf9;border-radius:7px;padding:12px 14px}
+.archive-evidence strong{display:block;color:#35545b;font-size:11px;margin-bottom:5px}
+.archive-evidence p{margin:0;color:#62727a;font-size:11px;line-height:1.7}
+.archive-caution{margin-top:11px;padding:10px 12px;background:#f7f8f9;border-radius:7px;color:#74818a;font-size:10px;line-height:1.7}
+.archive-caution b{color:#53636c}
+@media(max-width:800px){.archive-grid{grid-template-columns:1fr}.research-archive .archive-top{display:block}.archive-chip{margin-top:10px}}
+
+
+/* Landing page: simulations are opened as a separate document. */
+#lab{display:none!important}
+
+/* Dedicated simulation document */
+#home{display:none!important}
+#lab{display:block!important}
+#lab .back{margin-top:0}
+.sim-reference{display:flex;align-items:center;justify-content:space-between;gap:14px;flex-wrap:wrap;background:#f0f6f6;border:1px solid #d7e6e6;border-radius:10px;padding:13px 16px;margin:0 0 18px;color:#43545d;font-size:13px;line-height:1.6}
+.sim-reference a{color:#216f78;font-weight:700;text-decoration:none}
+.sim-reference a:hover{text-decoration:underline}
+.sim-steps{display:grid;grid-template-columns:repeat(3,1fr);gap:9px;margin:0 0 18px}
+.sim-step{background:#fff;border:1px solid #dce2e8;border-radius:9px;padding:11px 13px;font-size:12px;color:#596875}
+.sim-step b{display:block;color:#287f86;font-size:11px;letter-spacing:.4px;margin-bottom:4px}
+@media(max-width:520px){.sim-steps{grid-template-columns:1fr}}
+
+
+/* The simulation workspace uses the full content width so the rack, bench, and protocol notebook remain readable. */
+.layout{grid-template-columns:minmax(0,1fr)}
+/* LabXchange-inspired side-view workbench and mounted supply rack */
+.workshop-stage{background:#edf2f4;padding:14px;min-height:650px}
+.lab-workspace{grid-template-columns:190px minmax(0,1fr) 278px;gap:14px;min-height:620px;align-items:stretch}
+.tool-rack{position:relative;overflow-y:auto;overflow-x:hidden;background:linear-gradient(180deg,#e6eef2 0%,#dce7ec 100%);border:1px solid #b9c9d0;border-left:7px solid #91a8b2;border-radius:8px;padding:12px 10px 36px;box-shadow:inset 2px 0 0 #ffffff,2px 3px 8px #253b4812}
+.tool-rack:before{content:"";position:absolute;left:7px;top:68px;bottom:44px;width:4px;background:linear-gradient(90deg,#8198a2,#d4e0e5,#8299a3);border-radius:3px}
+.rack-heading{position:relative;z-index:1;padding:0 2px 9px 10px;border-bottom:1px solid #c3d1d7;margin-bottom:8px}
+.rack-mark{display:inline-block;font-size:8px;font-weight:900;letter-spacing:1.3px;color:#4d7582;background:#d2e2e8;padding:3px 6px;border-radius:3px;margin-bottom:5px}
+.tool-rack h4{font-size:13px;color:#294955;margin:0}
+.tool-rack p{font-size:9px;line-height:1.55;color:#627985;margin:0 2px 10px 10px;min-height:40px}
+.tool-list{position:relative;z-index:1;display:grid;gap:7px;padding-left:10px}
+.tool-card{position:relative;grid-template-columns:48px minmax(0,1fr) 10px;gap:6px;min-height:62px;padding:5px 5px 6px;background:linear-gradient(180deg,#fff,#f8fbfc);border:1px solid #c6d4da;border-radius:6px;box-shadow:0 2px 0 #aabcc4;cursor:grab}
+.tool-card:after{content:"";position:absolute;left:8px;right:8px;bottom:-5px;height:3px;background:#91a9b3;border-radius:2px;opacity:.65}
+.tool-card:hover{border-color:#568f9a;background:#f8ffff;transform:translateX(2px)}
+.tool-symbol{width:46px;height:48px;display:grid;place-items:center;background:linear-gradient(180deg,#eef5f7,#e3edf1);border:1px solid #d6e2e6;border-radius:5px;color:#3a6774;overflow:hidden}
+.tool-symbol svg{width:43px;height:43px;display:block}
+.tool-copy b{font-size:9px;color:#294550;line-height:1.3}.tool-copy small{font-size:8px;line-height:1.35;color:#738792}.tool-card.is-required{border-color:#4a9298;background:linear-gradient(180deg,#f3ffff,#eaf6f6);box-shadow:0 2px 0 #78a8ad,0 0 0 2px #dcefee}.tool-card.is-required .tool-copy:after{content:"현재 단계 필요 도구";display:block;margin-top:3px;color:#28767e;font-size:7px;font-weight:900;letter-spacing:.1px}
+.drag-mark{font-size:12px;color:#7a929c}
+.rack-foot{position:absolute;left:17px;right:10px;bottom:11px;border-top:1px solid #c3d1d7;padding-top:7px;color:#91a4ac;font-size:7px;letter-spacing:1.2px;text-align:right;font-weight:800}
+.bench-area{gap:8px;padding:0 0 0 2px}
+.bench-head{padding:1px 2px 4px}.bench-head strong{font-size:14px;color:#2c4956}.bench-head span{font-size:9px}
+.bench-surface.side-view{min-height:500px;height:500px;flex:none;overflow:hidden;border:1px solid #b9c8ce;border-radius:8px;background:linear-gradient(180deg,#eaf0f2 0%,#f5f8f9 69%,#e1e7e9 69%,#dce3e6 100%);background-image:linear-gradient(180deg,#eaf0f2 0%,#f5f8f9 68%,#dfe6e8 68%,#d7e0e3 100%),linear-gradient(90deg,#dfe8eb 1px,transparent 1px);background-size:auto,46px 46px;box-shadow:inset 0 0 0 1px #ffffff99,inset 0 -12px 24px #6d818b12}
+.bench-wall{position:absolute;left:0;right:0;top:0;height:68%;background:linear-gradient(180deg,#edf3f5 0%,#f8fafb 100%);z-index:0}
+.bench-back-rail{position:absolute;left:0;right:0;top:12%;height:7px;background:linear-gradient(180deg,#bdcbd0,#e6edef,#9fb2ba);box-shadow:0 2px 4px #324d581c;z-index:0}
+.bench-top{position:absolute;left:0;right:0;bottom:27%;height:17px;background:linear-gradient(180deg,#f8fbfc 0%,#bfcdd2 45%,#8fa4ad 100%);border-top:2px solid #ffffff;border-bottom:2px solid #8098a2;box-shadow:0 5px 9px #344d581e;z-index:1}
+.bench-front{position:absolute;left:0;right:0;bottom:10%;height:17%;background:linear-gradient(90deg,#c5d2d7,#e2e9eb 18%,#d2dde1 82%,#b5c5cb);border-top:1px solid #91a6af;box-shadow:inset 0 2px 5px #ffffffaa;z-index:0}
+.bench-surface.side-view:after{content:none}
+.bench-front:after{content:"CATALYST LAB  ·  VIRTUAL WORKBENCH";position:absolute;right:14px;bottom:10px;color:#8298a1;font-size:8px;letter-spacing:1.3px;font-weight:800}
+.bench-leg{position:absolute;bottom:0;width:15px;height:11%;background:linear-gradient(90deg,#8da2aa,#dce4e7,#93a8b0);border-radius:0 0 3px 3px;z-index:0}
+.bench-leg-left{left:13%}.bench-leg-right{right:13%}
+.bench-empty{z-index:1;top:0;bottom:32%;font-size:12px;color:#8a9ba3;line-height:1.8}
+.bench-empty small{font-size:9px;color:#91a1a8}
+.cable-layer{z-index:3}
+.lab-object{z-index:4;width:112px;min-height:88px;padding:3px 4px;border:0;border-radius:7px;background:transparent;box-shadow:none;gap:3px}
+.lab-object:hover{background:#ffffff44;outline:1px dashed #8baab2}
+.object-label{display:inline-block;padding:3px 5px;border:1px solid #d5e0e4;border-radius:4px;background:#ffffffed;box-shadow:0 1px 3px #26374310;font-size:8px;line-height:1.25;max-width:108px}
+.object-art.generic-art{height:58px;width:68px;background:transparent;border:0;border-radius:0;color:#416d79;overflow:visible}
+.object-art.generic-art svg{width:68px;height:58px;filter:drop-shadow(0 2px 1px #31495420)}
+.lab-object .addition-chip{font-size:7px;color:#2f6672;background:#e9f5f5;border:1px solid #c6dfdf;border-radius:9px;padding:2px 5px;margin-top:1px;white-space:nowrap}
+.lab-object[data-has-additions="true"] .beaker-art i{background:var(--liquid-color,#91bfd0)!important;opacity:.88}
+.lab-object[data-has-additions="true"] .generic-art .vessel-liquid{fill:var(--liquid-color,#91bfd0)!important;opacity:.82}
+.lab-object[data-has-additions="true"] .object-label{border-color:#8fb8bd;background:#f5fbfb}
+.reagent-context{position:absolute;z-index:30;width:190px;background:#fff;border:1px solid #8baab3;border-radius:8px;box-shadow:0 8px 24px #263b4633;padding:9px;color:#2d4652}
+.reagent-context b{display:block;font-size:10px;margin-bottom:3px}.reagent-context small{display:block;font-size:8px;line-height:1.4;color:#7a8d95;margin-bottom:7px}
+.reagent-context .reagent-actions{display:grid;grid-template-columns:1fr;gap:5px}
+.reagent-context button{border:1px solid #c6d8dd;background:#f5f9fa;border-radius:5px;padding:6px 8px;text-align:left;font-size:9px;font-weight:750;color:#335762;cursor:pointer}
+.reagent-context button:hover{background:#e8f4f4;border-color:#6c9ea5}
+.reagent-context button.cancel{background:#fff;color:#788992;border-color:#e0e7e9;font-weight:600}
+.bench-status{font-size:10px;min-height:42px}
+@media(max-width:1100px){.lab-workspace{grid-template-columns:190px minmax(0,1fr)}.protocol-panel{grid-column:1/-1;max-height:none}}
+
+/* Step-by-step virtual lab notebook */
+.protocol-panel{display:flex;flex-direction:column;gap:10px;min-width:0;max-height:650px;overflow:auto;background:#fff;border:1px solid #d7e1e5;border-radius:9px;padding:13px;box-shadow:0 2px 8px #2d46520a}
+.protocol-kicker{font-size:8px;font-weight:900;letter-spacing:1.5px;color:#367c86;background:#edf6f6;border:1px solid #d9e9e9;border-radius:4px;padding:4px 7px;align-self:flex-start}
+.protocol-panel h4{margin:0;color:#263f4b;font-size:14px;line-height:1.4}
+.protocol-caption{margin:-5px 0 0;color:#819099;font-size:9px;line-height:1.5}
+.protocol-progress-head{display:flex;justify-content:space-between;align-items:center;color:#60727c;font-size:9px;font-weight:750}
+.protocol-progress-track{height:6px;border-radius:9px;background:#edf1f3;overflow:hidden}
+.protocol-progress-fill{height:100%;width:0;background:linear-gradient(90deg,#3a8b91,#79b6ae);transition:width .2s}
+.protocol-step-list{display:flex;gap:4px;align-items:center;flex-wrap:wrap}
+.protocol-step-dot{width:19px;height:19px;border:1px solid #d5e0e4;border-radius:50%;display:grid;place-items:center;color:#81919a;background:#f7f9fa;font-size:8px;font-weight:850}
+.protocol-step-dot.current{border-color:#3b858c;color:#216b72;background:#e8f5f4;box-shadow:0 0 0 2px #e5f2f1}
+.protocol-step-dot.done{border-color:#a6cdbd;background:#eaf6ef;color:#397357}
+.protocol-current{border:1px solid #dce7e9;border-radius:8px;padding:11px;background:#fbfdfd;display:grid;gap:8px}
+.protocol-current small{font-size:8px;font-weight:900;letter-spacing:.7px;color:#3b7c85}
+.protocol-current h5{margin:0;color:#2d4752;font-size:13px;line-height:1.4}
+.protocol-instruction{margin:0;color:#52646e;font-size:10px;line-height:1.75;white-space:pre-line}
+.protocol-why{border-left:3px solid #a9c9ca;padding:7px 9px;background:#f2f7f7;border-radius:4px;color:#5b7078;font-size:9px;line-height:1.6}
+.protocol-checklist{display:grid;gap:6px;margin:0;padding:0;list-style:none}
+.protocol-checklist li{display:flex;gap:6px;align-items:flex-start;color:#63747c;font-size:9px;line-height:1.45}
+.protocol-checklist .check-dot{flex:0 0 13px;width:13px;height:13px;border:1px solid #cbd8dc;border-radius:50%;display:grid;place-items:center;font-size:8px;color:#438064}
+.protocol-checklist li.done{color:#3c7859}
+.protocol-hint{padding:8px 9px;border:1px dashed #d5e1e4;border-radius:6px;background:#fafcfc;color:#72828a;font-size:9px;line-height:1.6}
+.protocol-hint b{color:#486873}
+.protocol-feedback{min-height:31px;border-radius:6px;background:#f5f7f8;color:#788891;padding:8px 9px;font-size:9px;line-height:1.5}
+.protocol-feedback.ready{background:#eef8f1;border:1px solid #d0e7d7;color:#397353}
+.protocol-feedback.warn{background:#fff8ed;border:1px solid #eddfc6;color:#86652b}
+.protocol-controls{display:grid;grid-template-columns:.85fr 1fr 1.2fr;gap:6px}
+.protocol-controls button{border-radius:6px;border:1px solid #d1dfe2;padding:8px 7px;background:#fff;color:#536771;font-size:9px;font-weight:800;cursor:pointer}
+.protocol-controls button.primary{background:#287f86;color:#fff;border-color:#287f86}@media(max-width:520px){.protocol-controls{grid-template-columns:1fr 1fr 1.2fr}.protocol-controls button{padding:8px 4px;font-size:8px}}
+.protocol-controls button:disabled{opacity:.45;cursor:not-allowed}
+.protocol-action{width:100%;border:1px solid #b6d3d4;border-radius:6px;background:#eef7f7;color:#246c73;padding:9px;font-size:9px;font-weight:850;cursor:pointer}
+.protocol-action:hover{background:#e1f1f0}
+.protocol-safety{font-size:8px;line-height:1.55;color:#87949b;border-top:1px solid #edf1f2;padding-top:9px}
+.mounted-burette{position:absolute;right:-7px;top:-9px;width:27px;height:58px;display:grid;place-items:center;background:#ffffffd9;border:1px solid #b5c9ce;border-radius:5px;z-index:3}
+.mounted-burette svg{width:24px;height:52px}
+.filter-column-assembly{position:relative;width:70px;height:76px;border:3px solid #8eabb4;border-top:0;border-radius:5px 5px 13px 13px;background:#eff8fa;overflow:hidden;box-shadow:inset 0 0 5px #8daeb433}
+.filter-column-assembly:before{content:"";position:absolute;left:-5px;right:-5px;top:0;border-top:4px solid #7897a1}
+.filter-column-layer{position:absolute;left:5px;right:5px;height:12px;border-radius:2px;opacity:.92;border:1px solid #ffffffaa}
+.filter-column-layer.cotton{bottom:4px;background:#f5f5ed}
+.filter-column-layer.carbon{bottom:17px;background:#4e555b}
+.filter-column-layer.sand{bottom:30px;background:#cfb77e}
+.filter-column-layer.gravel{bottom:43px;background:#8c989b}
+.filter-column-status{font-size:7px;color:#4e7079;font-weight:800;white-space:nowrap}
+.filter-funnel-mounted{position:absolute;top:-8px;left:50%;transform:translateX(-50%);width:44px;height:24px;background:#e5f0f2;border:2px solid #7e9da7;clip-path:polygon(0 0,100% 0,60% 62%,60% 100%,40% 100%,40% 62%);z-index:3}
+.lab-object[data-attached="true"]{pointer-events:none}
+@media(max-width:850px){.protocol-panel{max-height:none;overflow:visible}.protocol-current{padding:10px}.protocol-step-list{gap:5px}}
+
+@media(max-width:850px){.workshop-stage{min-height:0}.lab-workspace{grid-template-columns:1fr;grid-template-rows:auto 1fr auto;min-height:0}.tool-rack{padding-bottom:34px}.tool-list{grid-template-columns:repeat(2,minmax(0,1fr));padding-left:9px}.tool-card{min-height:60px}.bench-surface.side-view{height:460px;min-height:460px}}
+@media(max-width:520px){.workshop-stage{padding:7px}.tool-list{grid-template-columns:repeat(2,minmax(0,1fr));gap:6px}.tool-card{grid-template-columns:40px minmax(0,1fr) 8px;padding:4px;min-height:58px}.tool-symbol{width:38px;height:40px}.tool-symbol svg{width:36px;height:36px}.bench-surface.side-view{height:430px;min-height:430px}.lab-object{width:90px;min-height:78px}.object-art.generic-art{width:58px;height:50px}.object-art.generic-art svg{width:58px;height:50px}.reagent-context{width:174px}}
+
+</style>
+</head>
+<body>
+<div class="wrap">
+<header class="top"><div class="brand">CATALYST<span>.</span> LAB</div><div class="pill">INTERACTIVE CHEMISTRY</div></header>
+<main>
+<section class="view active" id="home">
+<div class="hero"><div class="eyebrow">EXPLORE · EXPERIMENT · DISCOVER</div><h1>화학의 원리를<br/><span style="color:var(--cyan)">직접 경험하다.</span></h1><p>조작 변인을 바꾸고, 눈앞에서 달라지는 현상을 관찰해 보세요. 카탈리스트의 주요 실험을 인터랙티브 시뮬레이션으로 탐구할 수 있습니다.</p></div>
+<section aria-labelledby="orgTitle" class="org-section">
+<div class="section-head"><h2 id="orgTitle">동아리 소개</h2><small>ABOUT CATALYST</small></div>
+<p class="org-intro"><strong>CATALYST</strong>는 2026학년도 주엽고등학교 과학중점학교의 대표 화학 동아리입니다. 다양한 화학 실험과 진로 연계 탐구를 통해 과학적 사고력과 문제 해결 역량을 기릅니다.</p>
+<div class="org-overview">
+<div class="org-card"><span class="org-badge">지도 교사</span><h3>담당 교사</h3><p>이상은 선생님</p><p>김은숙 선생님</p></div>
+<div class="org-card"><span class="org-badge">학생 운영진</span><h3>동아리 임원</h3><p><strong>단장</strong>　김보민</p><p><strong>부단장</strong>　윤여진</p></div>
+</div>
+<div class="section-head"><h2>학년별 구성</h2><small>2026 MEMBERS</small></div>
+<div class="org-overview">
+<div class="org-card"><h3>1학년</h3><p><strong>18명</strong></p></div>
+<div class="org-card"><h3>2학년</h3><p><strong>16명</strong></p></div>
+</div>
+
+<div class="section-head"><h2>분과 구성 및 주도 실험</h2><small>DIVISIONS &amp; PROJECTS</small></div>
+<div class="dept-grid">
+<div class="dept"><strong>화학공학과</strong><span class="leader">분과장 · 김하영</span><div class="members grade-members"><b>1학년</b><span>진윤주 · 이서연 · 최서은 · 최승원</span><b>2학년</b><span>권택규 · 김하영 · 조윤호 · 허선정</span></div><span class="focus"><b>주도 실험</b><br/>브릭스-라우셔 진동 반응<br/>화학 카멜레온 반응</span></div>
+<div class="dept"><strong>의약학과</strong><span class="leader">분과장 · 김보민</span><div class="members grade-members"><b>1학년</b><span>배지후 · 신채윤 · 최소빈 · 우지민 · 최규진</span><b>2학년</b><span>홍지윤 · 최여진 · 서하윤 · 황세윤 · 김보민</span></div><span class="focus"><b>주도 실험</b><br/>아스피린 합성</span></div>
+<div class="dept"><strong>전기전자과</strong><span class="leader">분과장 · 나건하</span><div class="members grade-members"><b>1학년</b><span>송치우 · 송은찬 · 최준우 · 최훈</span><b>2학년</b><span>강다훈 · 권순협 · 나건하</span></div><span class="focus"><b>주도 실험</b><br/>다니엘 전지 제작 및 전기화학 원리 탐구</span></div>
+<div class="dept"><strong>신소재공학과</strong><span class="leader">분과장 · 송서현</span><div class="members grade-members"><b>1학년</b><span>홍덕규 · 김태인 · 이동훈 · 하동건 · 김나현</span><b>2학년</b><span>이하은 · 송서현 · 최현재 · 서재승</span></div><span class="focus"><b>주도 실험</b><br/>활성탄·모래 등을 활용한 간이 정수기 제작</span></div>
+</div>
+
+<p class="org-footnote">※ 팀원은 학년별 명단과 전달해 준 분과 배정 정보를 기준으로 정리했습니다. 분과장 정보 중 화학공학과·의약학과·신소재공학과는 앞서 전달받은 잠정 정보를 사용했으므로 최종 확인이 필요합니다.</p>
+<section aria-labelledby="activityTitle" class="activity-section">
+<div class="section-head"><h2 id="activityTitle">2026 주요 활동</h2><small>ACTIVITIES</small></div>
+<div class="activity-list">
+<article class="activity-item common"><div class="activity-label">공통 기초 실험 · FOUNDATION</div><h3>비타민 C 적정</h3><p>전 동아리원이 함께 참여한 기초 실험입니다. 요오드 적정을 통해 비타민 C의 산화·환원 반응과 정량 분석 원리를 익히고, 적정 종말점을 관찰했습니다.</p></article>
+<article class="activity-item"><div class="activity-label">분과별 심화 실험 · DIVISION PROJECTS</div><h3>분과 주도 실험</h3><p><b>전기전자과</b> — 다니엘 전지 제작 및 전극·전해질·염다리에 따른 전압과 전자 이동 탐구</p><p><b>신소재공학과</b> — 활성탄과 여과층을 활용한 간이 정수기 제작 및 여과·흡착 특성 비교</p><p><b>의약학과</b> — 아스피린 합성과 결정화·정제 과정 탐구</p><p><b>화학공학과</b> — 브릭스-라우셔 진동 반응과 화학 카멜레온 반응의 색 변화 관찰</p></article>
+<article class="activity-item event"><div class="activity-label">교내외 과학 체험 행사 · OUTREACH</div><h3>고양 꿈돌이 행사 준비</h3><p>화학 정원 만들기 · 배쓰밤 만들기</p><p>참여자가 화학 원리를 쉽고 흥미롭게 경험할 수 있는 체험 활동을 준비했습니다.</p></article>
+<article class="activity-item event"><div class="activity-label">동아리 발표 및 체험 행사 · CLUB FESTIVAL</div><h3>동아리제 준비</h3><p>스노우볼 만들기 · 우블렉 말랑이 만들기</p><p>재료의 성질과 혼합에 따른 변화를 직접 체험할 수 있는 활동을 구성했습니다.</p></article>
+</div>
+</section>
+
+<section class="simulation-section" id="activityTitle" aria-label="실험 시뮬레이션">
+<div class="section-head"><h2>실험 시뮬레이션</h2><small>SELECT AN EXPERIMENT</small></div>
+<p class="org-intro">각 실험 카드를 선택하면 조작 변인을 바꾸며 화학 반응과 현상을 탐구할 수 있습니다.</p>
+<div class="cards">
+<article class="card" onclick="location.href='simulation.html?experiment=vitamin'"><div class="num">01 / REDOX TITRATION</div><h3>비타민 C 적정</h3><p>비타민 C 농도와 적정 진행에 따른 종말점 및 색 변화를 살펴봅니다.</p><div class="go">시뮬레이션 열기 →</div></article>
+<article class="card" onclick="location.href='simulation.html?experiment=cell'"><div class="num">02 / ELECTROCHEMISTRY</div><h3>다니엘 전지</h3><p>전해질 농도에 따른 전지 전압과 전자의 이동을 탐구합니다.</p><div class="go">시뮬레이션 열기 →</div></article>
+<article class="card" onclick="location.href='simulation.html?experiment=filter'"><div class="num">03 / MATERIALS</div><h3>간이 정수기</h3><p>여과층 구성과 오염도에 따른 탁도 및 정수 효과를 비교합니다.</p><div class="go">시뮬레이션 열기 →</div></article>
+<article class="card" onclick="location.href='simulation.html?experiment=aspirin'"><div class="num">04 / ORGANIC CHEMISTRY</div><h3>아스피린 합성</h3><p>반응 전환율과 결정화 조건에 따른 생성물 형성을 개념적으로 확인합니다.</p><div class="go">시뮬레이션 열기 →</div></article>
+<article class="card" onclick="location.href='simulation.html?experiment=oscillating'"><div class="num">05 / CHEMICAL REACTIONS</div><h3>화학공학 실험실</h3><p>브릭스-라우셔 진동 반응과 화학 카멜레온의 색 변화를 한 공간에서 관찰합니다.</p><div class="go">시뮬레이션 열기 →</div></article>
+</div>
+</section>
+
+</section>
+<footer>CATALYST LAB · 화학 원리를 시각적으로 탐구하는 교육용 시뮬레이터</footer>
+</section>
+<section class="view" id="lab">
+<button class="back" onclick="goHome()">← 실험 목록으로</button>
+<div class="sim-reference"><span><b>인터랙티브 실험 구성</b> · LabXchange의 단계형 실험 학습 화면 구성을 참고해, 화학 실험에 맞는 도구 배치·구성·관찰 흐름으로 재구성했습니다.</span><a href="https://www.labxchange.org/library/items/lb:LabXchange:24590542:lx_simulation:1?t=3482bac3651739193281d4b3e25ecf00ace78d196aa7e39aaf63615909fc4b49" target="_blank" rel="noopener">참고한 LabXchange 시뮬레이션 ↗</a></div>
+<div class="sim-steps" aria-label="시뮬레이션 진행 방법"><div class="sim-step"><b>STEP 01</b>오른쪽 실험 노트에서 현재 작업 확인</div><div class="sim-step"><b>STEP 02</b>보관대 도구를 실험대에 배치·장착·연결</div><div class="sim-step"><b>STEP 03</b>완료 조건이 확인되면 다음 단계 진행</div></div>
+<div class="title-row"><div><div class="eyebrow" id="labEyebrow">SIMULATION</div><h1 id="labTitle">실험 제목</h1><p class="sub" id="labDesc"></p></div><div class="pill">EDUCATIONAL MODEL</div></div>
+<div class="tabs" id="chemTabs" style="display:none"><button class="tab active" onclick="setChem('br')">브릭스-라우셔</button><button class="tab" onclick="setChem('ch')">화학 카멜레온</button></div>
+<div class="layout">
+<div class="panel"><h3>실험 현상 시각화</h3><div class="stage workshop-stage" id="stage"><div class="lab-workspace" id="interactiveLab"><div class="tool-rack"><div class="rack-heading"><span class="rack-mark">SUPPLY</span><h4>측면 도구 보관대</h4></div><p>현재 단계에 필요한 도구는 강조 표시됩니다. 도구를 끌어 실험대에 배치하고, 시약은 용기 가까이 가져가 조작 메뉴를 여세요.</p><div class="tool-list" id="toolList"></div><div class="rack-foot">CATALYST · TOOL RACK</div></div><div class="bench-area"><div class="bench-head"><strong id="benchTitle">실험대 측면도</strong><span id="benchHint">도구를 배치해 실험을 구성하세요.</span></div><div class="bench-surface side-view" id="benchSurface"><div class="bench-wall"></div><div class="bench-back-rail"></div><div class="bench-top"></div><div class="bench-front"></div><div class="bench-leg bench-leg-left"></div><div class="bench-leg bench-leg-right"></div><div class="bench-empty">옆 선반에서 도구를 끌어 실험대 위에 놓으세요.<br><small>측면에서 본 실험대 · 시약은 플라스크 가까이 가져가 조작하세요.</small></div></div><div class="bench-live" id="benchLive"><span class="live-swatch" id="benchSwatch"></span><strong id="benchLiveState">관찰 대기</strong><small id="benchLiveResult">시뮬레이션 결과가 여기에 표시됩니다.</small></div><div class="bench-actions" id="benchActions"></div><div class="bench-status" id="benchStatus">도구를 배치하면 실험 구성 상태가 여기에 표시됩니다.</div></div><aside class="protocol-panel" id="protocolPanel" aria-live="polite"><span class="protocol-kicker">LAB NOTEBOOK · PROTOCOL</span><h4 id="protocolHeading">실험 진행 안내</h4><p class="protocol-caption">현재 단계의 작업을 실험대에서 수행하면 다음 단계가 열립니다.</p><div class="protocol-progress-head"><span id="protocolCount">STEP 1 / 1</span><span id="protocolPercent">0% 완료</span></div><div class="protocol-progress-track"><div class="protocol-progress-fill" id="protocolProgressFill"></div></div><div class="protocol-step-list" id="protocolStepList"></div><div class="protocol-current"><small id="protocolStepKicker">CURRENT STEP</small><h5 id="protocolStepTitle">실험을 준비하세요.</h5><p class="protocol-instruction" id="protocolInstruction"></p><div class="protocol-why" id="protocolWhy"></div><ul class="protocol-checklist" id="protocolChecklist"></ul><button class="protocol-action" id="protocolAction" type="button" hidden></button><div class="protocol-hint" id="protocolHint" hidden></div><div class="protocol-feedback" id="protocolFeedback">안내에 따라 도구를 배치하고 조작해 보세요.</div></div><div class="protocol-controls"><button type="button" id="protocolPrev" disabled>← 이전</button><button type="button" id="protocolHintToggle">힌트 보기</button><button type="button" class="primary" id="protocolNext" disabled>다음 단계 →</button></div><button type="button" id="protocolRestart">처음부터 다시 시작</button><div class="protocol-safety">이 화면은 개념 이해를 위한 가상 실험입니다. 실제 시약의 제조·취급 조건이나 실험실 안전 절차를 대신하지 않습니다. 여과액도 음용 가능한 물로 간주하지 않습니다.</div></aside></div></div></div></div>
+<div class="metric"><div><small id="m1label">현재 상태</small><strong id="m1">관찰 대기</strong></div><div><small id="m2label">진행 시간</small><strong id="m2">0.0 s</strong></div><div><small id="m3label">모델 결과</small><strong id="m3">—</strong></div></div>
+<div class="graph"><svg preserveaspectratio="none" viewbox="0 0 600 150"><path d="M35 12V125H580" fill="none" stroke="#526780"></path><path d="M35 100 L580 100" fill="none" id="plot" stroke="#55d6d2" stroke-width="3"></path><text fill="#9aacc5" font-size="11" x="42" y="18">상대적 변화</text><text fill="#9aacc5" font-size="10" x="535" y="143">시간 →</text></svg></div>
+<div class="legend"><span><i class="dot" style="background:var(--cyan)"></i>모델 변화 곡선</span><span>※ 개념 이해를 위한 단순화된 모델</span></div>
+</div>
+<div class="panel"><h3>조작 변인</h3><div id="controls"></div><div class="actions"><button class="btn" id="runBtn" onclick="toggleRun()">▶ 시작</button><button class="btn secondary" onclick="resetLab()">초기화</button></div><p class="note" id="principle"></p></div>
+</div>
+<section class="panel" id="chemistryDetails" style="margin-top:18px"><h3>반응식 · 계산 근거</h3><div id="chemistryContent"></div></section>
+<section class="panel" id="vitaminCalc" style="display:none;margin-top:18px">
+<h3>화학식으로 비타민 C 함량 계산하기</h3>
+<p class="note" style="margin-top:-6px">업로드한 카탈리스트 실험 자료의 계산 흐름을 바탕으로, 실제 측정값을 입력하면 요오드 농도부터 시료의 비타민 C 질량까지 계산합니다.</p>
+<div class="formula-stack">
+ <article class="equation-card"><div class="eq-kicker">STEP 1 · 아이오딘 용액의 표준화</div><div class="eq-name">아이오딘 생성 반응</div><div class="eqline"><span class="species">IO₃⁻</span><span class="plus">+</span><span class="species">5 I⁻</span><span class="plus">+</span><span class="species">6 H⁺</span><span class="arrow">→</span><span class="species product">3 I₂</span><span class="plus">+</span><span class="species product">3 H₂O</span></div><div class="eq-foot">KIO₃ 1 mol에서 I₂ 3 mol 생성 · 몰비 1 : 3</div></article>
+ <article class="equation-card"><div class="eq-kicker">STEP 2 · 비타민 C 정량</div><div class="eq-name">비타민 C의 산화와 아이오딘의 환원</div><div class="eqline"><span class="species">C₆H₈O₆</span><span class="plus">+</span><span class="species">I₂</span><span class="arrow">→</span><span class="species product">C₆H₆O₆</span><span class="plus">+</span><span class="species product">2 I⁻</span><span class="plus">+</span><span class="species product">2 H⁺</span></div><div class="eq-foot">비타민 C 1 mol : I₂ 1 mol · 몰비 1 : 1</div></article>
+ <div class="equation-card indicator-card"><div class="eq-kicker">END POINT · 종말점 지시</div><div class="eq-name">전분–아이오딘 착물</div><div class="eqline"><span class="species">전분</span><span class="plus">+</span><span class="species">남아 있는 I₂ / I₃⁻</span><span class="arrow">⇌</span><span class="species product">청남색 착물</span></div><div class="eq-foot">비타민 C가 모두 반응한 뒤 남는 아이오딘이 전분과 색을 나타냅니다.</div></div>
+</div>
+<div class="calc-grid">
+<div class="control"><label>요오드산 칼륨 KIO₃ 질량 <output id="calcKMassOut">0.12 g</output></label><input id="calcKMass" min="0.001" step="0.01" type="number" value="0.12"/></div>
+<div class="control"><label>요오드 용액 최종 부피 <output id="calcSolVolOut">200 mL</output></label><input id="calcSolVol" min="1" step="1" type="number" value="200"/></div>
+<div class="control"><label>적정에 소비된 요오드 용액 <output id="calcTitreOut">7.6 mL</output></label><input id="calcTitre" min="0" step="0.1" type="number" value="7.6"/></div>
+<div class="control"><label>적정한 희석 시료 부피 <output id="calcAliquotOut">20 mL</output></label><input id="calcAliquot" min="0.1" step="0.5" type="number" value="20"/></div>
+<div class="control"><label>원액 대비 희석 배수 <output id="calcDilutionOut">10 배</output></label><input id="calcDilution" min="1" step="1" type="number" value="10"/></div>
+<div class="control"><label>비타민 C 몰질량 <output>176.12 g/mol</output></label><input disabled="" value="176.12"/></div>
+</div>
+<div class="calc-results">
+<div><small>요오드 용액 농도</small><strong id="resIodine">0.00841 M</strong></div>
+<div><small>적정 시료 속 비타민 C</small><strong id="resMass">11.25 mg</strong></div>
+<div><small>원액 환산 농도</small><strong id="resPer100">562.5 mg / 100 mL</strong></div>
+</div>
+<div class="note" id="calcSteps">계산 과정이 여기에 표시됩니다.</div>
+<div class="note warning">주의: PDF의 첫 번째 이온 반응식은 I⁻ 계수가 8로 기재되어 있으나 원자·전하가 맞지 않습니다. 균형을 맞춘 식은 IO₃⁻ + 5 I⁻ + 6 H⁺ → 3 I₂ + 3 H₂O입니다. PDF의 환산 결과에 적힌 g 단위도 mg로 바로잡아야 합니다.</div>
+</section>
+
+<section class="panel research-archive" id="researchArchive" aria-labelledby="researchArchiveTitle">
+ <div id="researchArchiveContent">
+  <div class="archive-top"><div><div class="archive-kicker">CATALYST · STUDENT RESEARCH NOTES</div><h3 class="archive-title" id="researchArchiveTitle">동아리원 연구 아카이브</h3><p class="archive-intro">패들렛 활동 보고서와 소감에 기록된 관찰, 시행착오, 후속 탐구를 이 실험에 맞춰 정리합니다.</p></div><span class="archive-chip">학생 보고서 기반 요약</span></div>
+ </div>
+</section>
+<section class="panel media-panel" style="margin-top:18px">
+<h3>실험 사진 · 동영상 자료실</h3>
+<p class="note" style="margin-top:-6px">현재 선택한 실험의 사진이나 동영상을 추가해 관찰 기록으로 확인할 수 있습니다.</p>
+<div class="media-actions"><label class="btn secondary upload-label">＋ 사진 추가<input accept="image/*" hidden="" multiple="" onchange="previewMedia(event,'image')" type="file"/></label><label class="btn secondary upload-label">＋ 동영상 추가<input accept="video/*" hidden="" multiple="" onchange="previewMedia(event,'video')" type="file"/></label></div>
+<div class="media-grid" id="mediaGrid"><div class="media-empty">아직 첨부된 자료가 없습니다.<br/><small>사진 또는 동영상을 선택하면 여기에 미리보기가 표시됩니다.</small></div></div>
+<p class="note">업로드한 파일은 현재 브라우저에서 미리보기만 제공하며 GitHub Pages 서버에 자동 저장되지는 않습니다. 사이트에 영구적으로 게시하려면 파일을 저장소의 <code>assets/</code> 폴더에 올리고 HTML에서 경로를 연결해야 합니다.</p>
+</section>
+<footer>실제 실험의 모든 반응 경로와 측정값을 재현한 것이 아닌 교육용 개념 모델입니다. 실제 실험은 교사의 지도와 안전 수칙에 따라 진행하세요.</footer>
+</section>
+</main>
+</div>
+<script>
+const labs={
+ vitamin:{title:'비타민 C 적정',eyebrow:'01 / REDOX TITRATION',desc:'비타민 C와 아이오딘의 1:1 산화·환원 반응을 바탕으로 당량점 이후 남는 아이오딘을 시각화합니다.',principle:'고정 조건: 시료 20.0 mL, 아이오딘 용액 0.008411 mol/L. 적정 진행도 100%가 화학량론적 당량점이며, 그 이후 남는 I₂가 전분과 청남색 착물을 형성한다고 단순화했습니다.',controls:[['비타민 C 농도',20,100,5,'mg/L'],['당량점 대비 아이오딘 첨가량',0,150,1,'%']],update:v=>{let [c,t]=v;let nVC=(c/1000)*0.020/176.12;let eqVol=nVC/0.008411*1000;let added=eqVol*t/100;let excess=Math.max(0,added-eqVol);let ratio=eqVol>0?excess/eqVol:0;let blue=Math.min(1,ratio*4);return {color:blue>0.03?`rgb(${Math.round(185-150*blue)},${Math.round(198-165*blue)},${Math.round(210-80*blue)})`:'#b9c8d0',height:35+t*.25,state:t<98?'비타민 C 반응 중':t<=102?'당량점 부근':'아이오딘 과량',result:`당량점 ${eqVol.toFixed(2)} mL`,time:t/10,plot:Math.min(100,Math.max(0,50+Math.min(50,(t-100)*5))),desc:'당량점 대비 첨가 비율'}}},
+ cell:{title:'다니엘 전지',eyebrow:'02 / ELECTROCHEMISTRY',desc:'아연과 구리의 산화·환원 반응 및 네른스트 방정식에 따른 전지 전압을 계산합니다.',principle:'25 °C, 표준 전지 전위 1.10 V를 사용합니다. 슬라이더 값은 1.0 M를 기준으로 한 상대 농도(%)로 간주하며, 활동도 대신 농도를 사용한 근사입니다.',controls:[['아연 이온 농도',10,100,5,'% of 1 M'],['구리 이온 농도',10,100,5,'% of 1 M']],update:v=>{let [zn,cu]=v;let Q=zn/cu;let voltage=1.10-(0.05916/2)*Math.log10(Q);return {color:'#4b9c78',height:62,state:'전지 작동 중',result:voltage.toFixed(3)+' V',time:0,plot:Math.max(0,Math.min(100,(voltage-.95)*450)),desc:'네른스트식 전지 전위'}}},
+ filter:{title:'간이 정수기',eyebrow:'03 / MATERIALS',desc:'여과층에 의한 입자 제거와 활성탄 흡착의 개념을 비교합니다.',principle:'여과는 주로 입자 크기와 여과재 구조에 따른 물리적 분리이며, 활성탄은 일부 용존 물질을 표면에 흡착할 수 있습니다. 실제 제거율은 입자 크기·유속·층 두께·활성탄 상태 등에 좌우되므로 아래 값은 실험 측정값이 아닌 예시 계수입니다.',controls:[['여과층 구성',1,3,1,'단계'],['초기 상대 탁도',10,100,5,'%']],update:v=>{let [layers,turb]=v;let removal=[.25,.48,.68][layers-1];let after=turb*(1-removal);return {color:`rgb(${Math.min(220,95+after)},${Math.min(220,145+after*.4)},${Math.min(240,185+after*.2)})`,height:35+after*.45,state:after<25?'상대적으로 낮은 탁도':'입자 제거 진행',result:after.toFixed(1)+' 상대 탁도',time:0,plot:100-after,desc:'가정한 입자 제거율'}}},
+ aspirin:{title:'아스피린 합성',eyebrow:'04 / ORGANIC CHEMISTRY',desc:'살리실산과 아세트산 무수물의 1:1 반응 몰비를 적용해 이론적 생성량을 계산합니다.',principle:'반응식 기준으로 살리실산과 아세트산 무수물은 1:1 몰비로 아스피린과 아세트산을 생성합니다. 실제 반응은 부반응·불완전 반응·분리 손실이 있으므로 이 계산은 입력 몰수와 전환율을 이용한 이상화된 추정입니다.',controls:[['살리실산 양',1,10,0.5,'mmol'],['아세트산 무수물 양',1,15,0.5,'mmol'],['반응 전환율',0,100,5,'%']],update:v=>{let [sa,aa,conv]=v;let theoretical=Math.min(sa,aa);let aspirin=theoretical*conv/100;let mass=aspirin*180.16;return {color:'#d9eaf4',height:Math.max(8,Math.min(100,aspirin*8)),state:conv===0?'반응 전환 전':'아스피린 생성 추정',result:mass.toFixed(1)+' mg 이론 추정',time:0,plot:Math.min(100,aspirin/Math.max(1,theoretical)*100),desc:'제한 반응물 기준 전환율'}}},
+ oscillating:{title:'화학공학 실험실',eyebrow:'05 / CHEMICAL REACTIONS',desc:'브릭스-라우셔 진동 반응과 화학 카멜레온 반응의 색 변화를 관찰합니다.',principle:'브릭스-라우셔 반응은 여러 반응 경로가 결합된 비선형 반응계로, 단일 순반응식만으로 정량 설명하기 어렵습니다. 화학 카멜레온은 pH와 환원 조건에 따라 망가니즈 화학종이 달라집니다.',controls:[['반응 진행 속도',1,10,1,'배수'],['관찰 시간',0,100,1,'초']],update:v=>{let [speed,time]=v;return chemMode==='br'?brUpdate(speed,time):chUpdate(speed,time)}}
+};
+let current='vitamin',values={},running=false,timer=null,chemMode='br',elapsed=0;
+
+const researchNotes={
+ vitamin:{
+  tag:'공통 기초 실험 · 비타민 C 정량',
+  intro:'요오드 적정으로 비타민 C 함량을 비교하면서 종말점의 색 변화와 비타민 C의 산화 조건을 함께 살펴보았습니다.',
+  sections:[
+   {icon:'◎',title:'실험에서 기록한 내용',items:[
+    '비타민 C와 아이오딘(I₂)이 1:1 몰비로 반응한다는 점을 정량 분석의 기준으로 정리했습니다.',
+    '비타민 C가 소진된 뒤 남은 아이오딘이 전분과 만나 청남색을 나타내는 것을 종말점 판단에 이용했습니다.',
+    '한 보고서에서는 색이 서서히 변할 것으로 예상했지만 실제로는 청색이 갑자기 나타난 점을 인상적인 관찰로 기록했습니다.'
+   ]},
+   {icon:'↗',title:'시행착오와 관찰 포인트',items:[
+    '비타민 C 시료를 준비하고 아이오딘 용액을 조금씩 첨가하면서 종말점까지 사용된 부피를 측정했습니다.',
+    '종말점 색 변화가 뚜렷하게 나타나는 순간을 놓치지 않도록 첨가량과 혼합 상태를 함께 살피는 것이 중요합니다.'
+   ]},
+   {icon:'＋',title:'후속 탐구 질문',items:[
+    '온도와 빛 노출이 비타민 C 산화 속도에 어떤 영향을 줄까요?',
+    '같은 음료 시료를 서로 다른 보관 조건에 두고 일정 시간 간격으로 적정하면 비타민 C 함량 변화가 어떻게 나타날까요?'
+   ]}
+  ],
+  evidence:'학생 보고서에는 온도와 빛이 비타민 C 산화를 촉진할 수 있다는 자료 조사를 바탕으로, 보관 조건에 따른 함량 변화를 더 탐구하고 싶다는 제안이 담겨 있습니다.'
+ },
+ cell:{
+  tag:'전기전자과 · 다니엘 전지',
+  intro:'전극 표면 상태, 전해질 농도, 염다리의 이온 이동이 전압 측정에 어떤 영향을 주는지 실험 과정과 연결해 정리했습니다.',
+  sections:[
+   {icon:'◎',title:'실험에서 기록한 내용',items:[
+    '아연 전극에서 산화가, 구리 전극에서 환원이 일어나며 염다리는 이온 이동을 통해 두 용액의 전하 균형을 유지한다는 점을 확인했습니다.',
+    '이론 전압 약 1.1 V와 실제 측정값이 다르게 나타난 사례가 보고되었습니다. 예비 실험에서 약 0.4 V 또는 0.6 V가 기록되었고, 전극 표면을 사포로 정리한 뒤 일부 전지에서 0.8~0.9 V가 측정되었다는 보고도 있습니다.'
+   ]},
+   {icon:'↗',title:'시행착오와 개선',items:[
+    '전극 표면을 충분히 사포로 정리하지 않은 점을 원인 후보로 검토하고, 실제 실험에서는 표면 처리 과정을 더 꼼꼼히 진행했습니다.',
+    '염다리 제작에서는 부직포를 통한 용액 누출과 겔·전해질 혼합 문제가 기록되었습니다. 부직포 길이와 통로 구조를 조정하고 혼합물을 고르게 만드는 방식으로 개선을 시도했습니다.',
+    '전극 표면의 산화와 이온의 활동도 차이도 이론값과 측정값이 달라질 수 있는 이유로 추가 조사했습니다.'
+   ]},
+   {icon:'＋',title:'후속 탐구 질문',items:[
+    '전극 표면을 연마한 정도와 전압 사이에는 어떤 관계가 있을까요?',
+    'Zn²⁺·Cu²⁺ 농도 및 염다리 재료·전해질 종류를 달리하면 전압과 내부 저항은 어떻게 달라질까요?'
+   ]}
+  ],
+  evidence:'전압 수치는 학생들의 개별 예비 실험·모둠 보고서에 기록된 사례입니다. 동일한 조건에서 측정한 하나의 데이터 계열이 아니므로 평균값이나 전체 동아리의 대표 결과로 해석하지 않습니다.'
+ },
+ filter:{
+  tag:'신소재공학과 · 활성탄 간이 정수기',
+  intro:'여과층에서 입자를 걸러내는 과정과 활성탄 표면에 오염물질이 흡착되는 과정을 구분하고, 정화 정도를 어떻게 측정할지 고민했습니다.',
+  sections:[
+   {icon:'◎',title:'실험에서 기록한 내용',items:[
+    '자갈·모래·거즈 등은 비교적 큰 입자를 물리적으로 걸러내고, 다공성 활성탄은 넓은 표면에 일부 오염물질을 흡착한다는 원리를 정리했습니다.',
+    '한 모둠의 기록에는 정화 전 45 lx, 정화 후 2100 lx의 조도 측정값이 남아 있어 빛 투과를 이용한 비교를 시도한 사례가 확인됩니다.'
+   ]},
+   {icon:'↗',title:'시행착오와 개선',items:[
+    'TDS 값만으로는 부유 입자나 오염물질의 종류를 충분히 구분하기 어렵다는 점을 고민하고, 빛 투과·조도 비교를 대안으로 탐색했습니다.',
+    '활성탄 미세 가루가 여과액으로 빠져나와 측정과 비교를 어렵게 한 사례가 기록되었습니다. 여과재 고정과 세척, 층의 배치가 후속 개선 요소입니다.'
+   ]},
+   {icon:'＋',title:'후속 탐구 질문',items:[
+    '활성탄의 양·입자 크기·온도에 따라 흡착 정도가 어떻게 달라질까요?',
+    '자성 나노입자를 이용한 흡착재 회수, 선택적 흡착 소재, 이산화탄소 포집용 분리막 등으로 확장할 수 있을까요?'
+   ]}
+  ],
+  evidence:'조도 수치는 한 모둠의 실험 기록 사례입니다. 조도(lx)는 측정 위치와 빛의 세기에 영향을 받으므로, 같은 광원·거리·용기 조건에서 비교해야 합니다. 맑아 보이거나 조도가 높아졌다는 사실만으로 물이 음용 가능하다고 판단할 수는 없습니다.'
+ },
+ aspirin:{
+  tag:'의약학과 · 아스피린 합성',
+  intro:'아스피린 생성 반응뿐 아니라 반응 온도, 냉각, 여과와 순도 확인이 결과에 미치는 영향을 학생 기록에서 정리했습니다.',
+  sections:[
+   {icon:'◎',title:'실험에서 기록한 내용',items:[
+    '살리실산과 아세트산 무수물의 반응으로 아스피린(아세틸살리실산)을 합성하고, 결정 생성과 염화철(III) 반응을 관찰했습니다.',
+    '미반응 살리실산의 페놀성 작용기는 Fe³⁺와 보라색 착물을 만들 수 있어, 보라색 발색은 미반응 살리실산이 남았을 가능성을 살피는 단서로 기록되었습니다.'
+   ]},
+   {icon:'↗',title:'시행착오와 개선',items:[
+    '일부 기록에서는 가열 중 목표 온도를 일정하게 유지하기 어려웠다고 했고, 약 80 °C 부근의 온도 관리와 냉각 시간의 중요성을 되짚었습니다.',
+    '한 모둠은 시간 부족으로 감압 여과를 충분히 진행하지 못한 점을 문제로 분석했습니다. 다른 기록에서는 뚜렷한 보라색이 나타나지 않은 사례도 있어, 결과는 모둠별로 구분해 해석해야 합니다.'
+   ]},
+   {icon:'＋',title:'후속 탐구 질문',items:[
+    '산 촉매가 아세트산 무수물의 카보닐기를 활성화해 반응을 돕는 과정은 무엇일까요?',
+    '냉각·세척·여과 조건을 달리하면 회수량과 순도, FeCl₃ 발색 결과는 어떻게 달라질까요?',
+    '얇은막 크로마토그래피 등으로 생성물과 미반응 출발 물질을 구분할 수 있을까요?'
+   ]}
+  ],
+  evidence:'FeCl₃ 발색 결과와 여과 과정은 학생별 보고서에서 서로 다른 사례로 나타납니다. 특정 모둠의 결과를 모든 모둠의 합성 성공·실패로 일반화하지 않고, 정제 조건과 함께 비교하도록 정리했습니다.'
+ },
+ oscillating:{
+  br:{
+   tag:'화학공학과 · 브릭스-라우셔 진동 반응',
+   intro:'시간이 지나며 색이 반복적으로 바뀌는 현상을 관찰하고, 라디칼 경로와 비라디칼 경로의 상호작용을 추가로 조사했습니다.',
+   sections:[
+    {icon:'◎',title:'실험에서 기록한 내용',items:[
+     '학생 기록에는 용액이 노란색·검푸른색·무색 계열로 반복해서 변하는 현상이 정리되어 있습니다.',
+     '라디칼 경로와 비라디칼 경로가 번갈아 우세해지며 아이오딘 관련 화학종의 생성·소모가 달라지는 것이 진동 현상의 설명으로 제시되었습니다.'
+    ]},
+    {icon:'↗',title:'시행착오와 개선',items:[
+     '감자 전분을 사용했을 때 발색이 뚜렷하지 않아 고구마 전분으로 바꾸어 관찰을 개선한 사례가 기록되어 있습니다.',
+     '용액을 섞는 과정에서 가열과 교반 상태를 조절하기 어려웠고, 한 기록에서는 용액이 잠시 끓었던 경험을 통해 온도 관리의 중요성을 되짚었습니다.'
+    ]},
+    {icon:'＋',title:'후속 탐구 질문',items:[
+     '전분의 종류와 농도, 온도에 따라 색 변화의 선명도와 진동 주기는 어떻게 달라질까요?',
+     '라디칼과 홀전자의 개념을 바탕으로 두 반응 경로가 번갈아 나타나는 이유를 더 자세히 설명할 수 있을까요?'
+    ]}
+   ],
+   evidence:'색 변화의 구체적인 순서와 전분 교체 경험은 학생 보고서에 기록된 관찰 사례를 요약한 것입니다. 모델의 색 전환 속도는 실제 반응의 정량적 측정값이 아닙니다.'
+  },
+  ch:{
+   tag:'화학공학과 · 화학 카멜레온 반응',
+   intro:'과망가니즈산 이온이 환원되면서 망가니즈의 산화 상태가 달라지고, 그에 따라 용액의 색이 변하는 산화·환원 현상을 정리했습니다.',
+   sections:[
+    {icon:'◎',title:'실험에서 기록한 내용',items:[
+     '과망가니즈산칼륨 용액과 설탕을 이용한 반응에서 설탕이 환원제로 작용하고 망가니즈 화학종이 변하면서 색이 달라진다는 점을 정리했습니다.',
+     '색 변화는 단순한 색소 변화가 아니라 망가니즈의 산화 상태 변화와 연결된 산화·환원 반응으로 이해했습니다.'
+    ]},
+    {icon:'↗',title:'시행착오와 해석',items:[
+     '반응 조건, 특히 pH와 환원 환경에 따라 형성되는 망가니즈 화학종이 달라질 수 있다는 점을 추가로 살펴보았습니다.',
+     '색만 보고 산화수를 단정하기보다 용액 조건과 가능한 화학종을 함께 고려해야 한다는 점을 탐구 포인트로 정리했습니다.'
+    ]},
+    {icon:'＋',title:'후속 탐구 질문',items:[
+     'pH를 달리했을 때 관찰되는 색과 생성 망가니즈 화학종은 어떻게 달라질까요?',
+     '다른 환원성 물질을 사용하면 색 변화 양상과 반응 속도는 어떻게 달라질까요?'
+    ]}
+   ],
+   evidence:'학생 소감과 추가 탐구에서 산화수 및 pH의 영향에 관심을 보인 내용을 주제별로 재구성했습니다. 화면의 단계적 색상은 개념을 돕는 모형입니다.'
+  }
+ }
+};
+function renderResearchArchive(){
+ const root=document.getElementById('researchArchiveContent');
+ if(!root)return;
+ const data=current==='oscillating'?researchNotes.oscillating[chemMode]:researchNotes[current];
+ if(!data)return;
+ root.innerHTML=`<div class="archive-top"><div><div class="archive-kicker">CATALYST · STUDENT RESEARCH NOTES</div><h3 class="archive-title" id="researchArchiveTitle">동아리원 연구 아카이브</h3><p class="archive-intro">${data.intro}</p></div><span class="archive-chip">${data.tag}</span></div>
+ <div class="archive-grid">${data.sections.map(section=>`<article class="archive-card"><h4><span class="archive-icon">${section.icon}</span>${section.title}</h4><ul>${section.items.map(item=>`<li>${item}</li>`).join('')}</ul></article>`).join('')}</div>
+ <div class="archive-evidence"><strong>기록에서 확인한 사례</strong><p>${data.evidence}</p></div>
+ <div class="archive-caution"><b>자료 정리 기준</b> 학생들이 작성한 2026 활동 보고서와 소감의 내용을 주제별로 요약했습니다. 학생 개인 이름은 표시하지 않았으며, 개별 모둠의 측정값·관찰을 전체 동아리의 공통 결과로 일반화하지 않았습니다. ‘후속 탐구 질문’은 보고서에 적힌 궁금증을 중심으로 정리한 제안입니다.</div>`;
+}
+
+function chemistryHTML(){
+ const card=(step,name,eq,foot='')=>`<article class="equation-card"><div class="eq-kicker">${step}</div><div class="eq-name">${name}</div>${eq.map(row=>`<div class="eqline">${row}</div>`).join('')}<div class="eq-foot">${foot}</div></article>`;
+ const sp=(t,kind='')=>`<span class="species ${kind}">${t}</span>`;
+ const plus='<span class="plus">+</span>', arrow='<span class="arrow">→</span>';
+ if(current==='vitamin')return `<div class="formula-stack">${card('STEP 1 · STANDARDIZATION','아이오딘 생성 반응',[sp('IO₃⁻')+plus+sp('5 I⁻')+plus+sp('6 H⁺')+arrow+sp('3 I₂','product')+plus+sp('3 H₂O','product')],'KIO₃ 1 mol → I₂ 3 mol')}${card('STEP 2 · TITRATION','비타민 C 산화 · 아이오딘 환원',[sp('C₆H₈O₆')+plus+sp('I₂')+arrow+sp('C₆H₆O₆','product')+plus+sp('2 I⁻','product')+plus+sp('2 H⁺','product')],'비타민 C와 I₂는 1 : 1 몰비로 반응합니다.')}${card('END POINT · INDICATOR','종말점의 전분 발색',[sp('전분')+plus+sp('남아 있는 I₂ / I₃⁻')+'<span class="arrow">⇌</span>'+sp('청남색 착물','product')],'당량점 이후 남은 아이오딘을 색으로 확인합니다.')}</div>`;
+ if(current==='cell')return `<div class="formula-stack">${card('ANODE · OXIDATION','아연 전극에서 일어나는 산화',[sp('Zn(s)')+arrow+sp('Zn²⁺(aq)','product')+plus+sp('2e⁻','product')],'아연 전극은 산화 전극(음극, −)입니다.')}${card('CATHODE · REDUCTION','구리 전극에서 일어나는 환원',[sp('Cu²⁺(aq)')+plus+sp('2e⁻')+arrow+sp('Cu(s)','product')],'구리 전극은 환원 전극(양극, +)입니다.')}${card('OVERALL · CELL REACTION','다니엘 전지의 전체 반응',[sp('Zn(s)')+plus+sp('Cu²⁺(aq)')+arrow+sp('Zn²⁺(aq)','product')+plus+sp('Cu(s)','product')],'전자는 외부 도선을 따라 Zn → Cu 방향으로 이동합니다.')}
+ <article class="equation-card"><div class="eq-kicker">CELL VOLTAGE · NERNST EQUATION</div><div class="eq-name">25 °C에서의 전지 전위</div><div class="equation large-eq">E = E° − <span class="fraction"><span>0.05916</span><span>2</span></span> log₁₀ Q</div><div class="equation large-eq">Q = <span class="fraction"><span>[Zn²⁺]</span><span>[Cu²⁺]</span></span></div><div class="eq-foot">E° ≈ 1.10 V · Q는 반응 지수이며, 여기서는 농도를 활동도의 근사값으로 사용합니다.</div></article>
+ <div class="formula-note"><b>각 부분의 역할</b><span>외부 회로: 전자 이동</span><span>염다리: 이온 이동으로 용액의 전하 중성 유지</span><span>멀티미터: 회로를 연결한 뒤 전위차 측정</span></div></div>`;
+ if(current==='filter')return `<div class="formula-stack">${card('STEP 1 · PHYSICAL FILTRATION','입자 포집',[sp('현탁 입자')+plus+sp('모래 / 자갈 / 섬유 여과층')+arrow+sp('여과층에 포집된 입자','product')],'입자 크기, 여과층 두께, 흐름 속도에 따라 결과가 달라집니다.')}${card('STEP 2 · ADSORPTION','활성탄 표면 흡착',[sp('용존 흡착질')+plus+sp('활성탄 표면')+'<span class="arrow">⇌</span>'+sp('표면에 흡착된 물질','product')],'활성탄은 일부 용존 물질을 표면에 흡착할 수 있습니다.') }<div class="formula-note"><b>중요</b><span>간이 정수 과정은 하나의 화학 반응식으로 나타낼 수 없습니다.</span><span>탁도나 TDS만으로 음용 안전성을 판단할 수 없습니다.</span></div></div>`;
+ if(current==='aspirin')return `<div class="formula-stack">${card('ACETYLATION · 1 : 1 MOLAR RATIO','아스피린(아세틸살리실산) 합성',[sp('C₇H₆O₃')+plus+sp('(CH₃CO)₂O')+arrow+sp('C₉H₈O₄','product')+plus+sp('CH₃COOH','product')],'살리실산 + 아세트산 무수물 → 아세틸살리실산 + 아세트산') }<article class="equation-card"><div class="eq-kicker">THEORETICAL YIELD · 이론 생성량</div><div class="eq-name">제한 반응물로 생성량 계산</div><div class="equation large-eq">n(아스피린) = min[n(살리실산), n(무수물)]</div><div class="equation large-eq">m = n × 180.16 g/mol</div><div class="eq-foot">실제 회수량은 반응 전환, 결정화 및 여과 과정의 손실로 이론값과 다를 수 있습니다.</div></article><div class="formula-note"><b>관찰 포인트</b><span>반응 전환 · 결정 형성 · 여과 손실 · 순도 확인</span><span>화면의 값은 실제 합성 절차가 아닌 개념적 계산 모델입니다.</span></div></div>`;
+ if(chemMode==='br')return `<div class="formula-stack">${card('EQUILIBRIUM · IODINE SPECIES','아이오딘 종의 평형',[sp('I₂')+plus+sp('I⁻')+'<span class="arrow">⇌</span>'+sp('I₃⁻','product')],'아이오딘화 이온과 아이오딘은 평형을 이룹니다.')}${card('COLOR INDICATOR · STARCH','전분 착물 형성',[sp('전분')+plus+sp('I₃⁻')+'<span class="arrow">⇌</span>'+sp('전분·I₃⁻ 착물','product')],'청남색 발색과 관련된 평형입니다.') }<div class="formula-note"><b>진동 반응계</b><span>브릭스-라우셔 반응은 여러 산화·환원 경로와 중간체의 생성·소모가 연결된 비선형 반응입니다.</span><span>위 식들은 전체 반응식이 아니라 색 변화에 관련된 일부 과정만 나타냅니다.</span></div></div>`;
+ return `<div class="formula-stack">${card('MANGANESE SPECIES · CONDITIONAL','망가네이트 생성',[sp('MnO₄⁻')+plus+sp('e⁻')+'<span class="arrow">⇌</span>'+sp('MnO₄²⁻','product')],'보라색 과망가니즈산 이온이 초록색 망가네이트 이온으로 환원될 수 있습니다.')}${card('FURTHER REDUCTION · BASIC MEDIUM','이산화 망가니즈 생성',[sp('MnO₄⁻')+plus+sp('2 H₂O')+plus+sp('3e⁻')+arrow+sp('MnO₂(s)','product')+plus+sp('4 OH⁻','product')],'조건에 따라 갈색 이산화 망가니즈가 생성될 수 있습니다.')}${card('ACIDIC MEDIUM · HALF REACTION','산성 조건의 망가니즈 환원',[sp('MnO₄⁻')+plus+sp('8 H⁺')+plus+sp('5e⁻')+arrow+sp('Mn²⁺','product')+plus+sp('4 H₂O','product')],'실제 색 변화 순서와 생성 화학종은 pH와 환원 조건에 따라 달라집니다.')}</div>`;
+}
+function openLab(id){current=id;document.getElementById('home').classList.remove('active');document.getElementById('lab').classList.add('active');window.scrollTo({top:0,left:0,behavior:'instant'});requestAnimationFrame(()=>window.scrollTo({top:0,left:0,behavior:'instant'}));let l=labs[id];document.getElementById('labTitle').textContent=l.title;document.getElementById('labEyebrow').textContent=l.eyebrow;document.getElementById('labDesc').textContent=l.desc;document.getElementById('principle').textContent=l.principle;document.getElementById('chemistryContent').innerHTML=chemistryHTML();document.getElementById('chemTabs').style.display=id==='oscillating'?'flex':'none';document.getElementById('vitaminCalc').style.display=id==='vitamin'?'block':'none';document.getElementById('mediaGrid').innerHTML='<div class="media-empty">아직 첨부된 자료가 없습니다.<br><small>사진 또는 동영상을 선택하면 여기에 미리보기가 표시됩니다.</small></div>';values[id]=l.controls.map(c=>c[1]);if(id==='oscillating'){chemMode='br';values[id]=[3,0];}renderControls();draw();if(id==='vitamin')updateVitaminCalc();if(typeof renderWorkspace==='function')renderWorkspace();if(typeof initProtocol==='function')initProtocol();renderResearchArchive();}
+function goHome(){stop();location.href='index.html#activityTitle'}
+function renderControls(){let l=labs[current];document.getElementById('controls').innerHTML=l.controls.map((c,i)=>`<div class="control"><label><span>${c[0]}</span><output id="out${i}">${values[current][i]} ${c[4]}</output></label><input type="range" min="${c[1]}" max="${c[2]}" step="${c[3]}" value="${values[current][i]}" oninput="changeValue(${i},this.value)"></div>`).join('');}
+function changeValue(i,v){values[current][i]=Number(v);document.getElementById('out'+i).textContent=v+' '+labs[current].controls[i][4];draw()}
+function setChem(mode){chemMode=mode;document.querySelectorAll('.tab').forEach((b,i)=>b.classList.toggle('active',(mode==='br'&&i===0)||(mode==='ch'&&i===1)));stop();values[current]=[3,0];renderControls();draw();document.getElementById('principle').textContent=mode==='br'?'여러 반응 경로가 맞물려 아이오딘 관련 화학종의 농도가 시간에 따라 진동합니다. 실제 반응의 정량적 예측이 아닌 현상 설명용 모델입니다.':'망가니즈 화학종은 pH와 환원 조건에 따라 달라집니다. 색의 순서와 지속 시간은 실제 조건에 따라 달라집니다.';document.getElementById('chemistryContent').innerHTML=chemistryHTML();workspaceItems=[];workspaceConnections={};workspaceAdditions={};workspaceAttachments={};pendingReagentAction=null;activeCableUid=null;pendingPort=null;cellMeasured=false;if(typeof renderWorkspace==='function')renderWorkspace();if(typeof initProtocol==='function')initProtocol();renderResearchArchive();benchStatus('실험 종류를 바꾸었습니다. 새 반응에 맞는 도구를 보관대에서 다시 배치하세요.');}
+function brUpdate(speed,time){let phase=(time*speed/9)%1;let color=phase<.34?'#c9d3d8':phase<.68?'#b77b35':'#202b78';return {color,height:58,state:phase<.34?'무색 계열':phase<.68?'호박색':'청남색',result:'진동 모사',time:time,plot:50+45*Math.sin(time*speed*.22),desc:'상대적 진동 신호'}}
+function chUpdate(speed,time){let phase=(time*speed/18)%1;let idx=Math.min(3,Math.floor(phase*4));let colors=['#7135a8','#327fc0','#27834f','#d3b72e'];let names=['보라색','파란색','초록색','노란색'];return {color:colors[idx],height:58,state:names[idx],result:'산화 상태 변화',time:time,plot:idx*30+10,desc:'단계적 색 변화'}}
+function draw(){let l=labs[current],r=l.update(values[current]);const liquid=document.getElementById('liquid');if(liquid){liquid.style.background=r.color;liquid.style.height=r.height+'%';}document.getElementById('m1').textContent=r.state;document.getElementById('m2').textContent=Number(r.time).toFixed(1)+' s';document.getElementById('m3').textContent=r.result;let y=125-(Math.max(0,Math.min(100,r.plot))*.95);document.getElementById('plot').setAttribute('d',`M35 ${y} L580 ${y}`);document.querySelector('.legend').lastChild.textContent=' '+r.desc+' · 개념 모델';const sw=document.getElementById('benchSwatch'),state=document.getElementById('benchLiveState'),result=document.getElementById('benchLiveResult');if(sw)sw.style.background=r.color;if(state)state.textContent=r.state;if(result)result.textContent=r.result+' · '+r.desc;if(typeof refreshWorkspaceMetrics==='function')refreshWorkspaceMetrics();if(typeof renderProtocol==='function'&&document.getElementById('protocolPanel'))renderProtocol();}
+function toggleRun(){if(running){stop();return}running=true;document.getElementById('runBtn').textContent='Ⅱ 일시정지';timer=setInterval(()=>{if(current==='oscillating'){values[current][1]=Math.min(100,values[current][1]+.5);let input=document.querySelectorAll('#controls input')[1];if(input){input.value=values[current][1];document.getElementById('out1').textContent=values[current][1].toFixed(1)+' 초'}draw();if(values[current][1]>=100)stop()}else if(current==='vitamin'){values[current][1]=Math.min(150,values[current][1]+1);let input=document.querySelectorAll('#controls input')[1];input.value=values[current][1];document.getElementById('out1').textContent=values[current][1]+' %';draw();if(values[current][1]>=150)stop()}else{stop()}},100)}
+function stop(){running=false;if(timer)clearInterval(timer);timer=null;let b=document.getElementById('runBtn');if(b)b.textContent='▶ 시작'}
+function resetLab(){stop();values[current]=labs[current].controls.map(c=>c[1]);renderControls();draw()}
+
+function updateVitaminCalc(){
+ const get=id=>Number(document.getElementById(id).value);
+ const kMass=get('calcKMass'),solVol=get('calcSolVol'),titre=get('calcTitre'),aliquot=get('calcAliquot'),dilution=get('calcDilution');
+ document.getElementById('calcKMassOut').textContent=kMass+' g';document.getElementById('calcSolVolOut').textContent=solVol+' mL';document.getElementById('calcTitreOut').textContent=titre+' mL';document.getElementById('calcAliquotOut').textContent=aliquot+' mL';document.getElementById('calcDilutionOut').textContent=dilution+' 배';
+ if(!(kMass>0&&solVol>0&&titre>=0&&aliquot>0&&dilution>0)){['resIodine','resMass','resPer100'].forEach(id=>document.getElementById(id).textContent='입력값 확인');return}
+ const MKIO3=214.00, MVC=176.12;
+ const nK=kMass/MKIO3,nI2=3*nK, cI2=nI2/(solVol/1000), nUsed=cI2*(titre/1000), mVit=nUsed*MVC*1000;
+ // The assayed aliquot represents aliquot/dilution mL of original beverage.
+ const originalVol=aliquot/dilution, per100=mVit/originalVol*100;
+ document.getElementById('resIodine').textContent=cI2.toFixed(5)+' M';document.getElementById('resMass').textContent=mVit.toFixed(2)+' mg';document.getElementById('resPer100').textContent=per100.toFixed(1)+' mg / 100 mL';
+ document.getElementById('calcSteps').innerHTML=`<div class="calc-step-heading">입력값으로 계산한 과정</div><ol class="calc-step-list"><li><b>아이오딘산 칼륨의 몰수</b><code>n(KIO₃) = 질량 ÷ 몰질량</code><span>${kMass} g ÷ 214.00 g/mol = ${nK.toExponential(3)} mol</span></li><li><b>생성된 아이오딘의 몰수</b><code>n(I₂) = 3 × n(KIO₃)</code><span>${nI2.toExponential(3)} mol</span></li><li><b>아이오딘 용액의 몰농도</b><code>C(I₂) = n(I₂) ÷ V</code><span>${nI2.toExponential(3)} mol ÷ ${(solVol/1000).toFixed(3)} L = ${cI2.toFixed(5)} mol/L</span></li><li><b>적정에 사용된 아이오딘의 몰수</b><code>n = C × V</code><span>${cI2.toFixed(5)} mol/L × ${(titre/1000).toFixed(4)} L = ${nUsed.toExponential(3)} mol</span></li><li><b>비타민 C의 몰수와 질량</b><code>n(비타민 C) = n(I₂) · m = n × 176.12 g/mol</code><span>1:1 몰비 적용 → ${mVit.toFixed(2)} mg</span></li><li><b>원액의 100 mL당 함량</b><code>적정한 원액 부피 = 희석 시료 부피 ÷ 희석 배수</code><span>${aliquot} mL ÷ ${dilution} = ${originalVol.toFixed(2)} mL → ${per100.toFixed(1)} mg / 100 mL</span></li></ol>`;
+}
+['calcKMass','calcSolVol','calcTitre','calcAliquot','calcDilution'].forEach(id=>{const el=document.getElementById(id);if(el)el.addEventListener('input',updateVitaminCalc)});
+let mediaUrls=[];
+function previewMedia(event,type){const files=[...event.target.files];const grid=document.getElementById('mediaGrid');if(grid.querySelector('.media-empty'))grid.innerHTML='';files.forEach(file=>{const url=URL.createObjectURL(file);mediaUrls.push(url);const item=document.createElement('div');item.className='media-item';const media=document.createElement(type==='image'?'img':'video');media.src=url;if(type==='video'){media.controls=true;media.preload='metadata'}const name=document.createElement('div');name.className='media-name';name.textContent=file.name;const remove=document.createElement('button');remove.textContent='미리보기 제거';remove.onclick=()=>{URL.revokeObjectURL(url);mediaUrls=mediaUrls.filter(u=>u!==url);item.remove();if(!grid.children.length)grid.innerHTML='<div class="media-empty">아직 첨부된 자료가 없습니다.<br><small>사진 또는 동영상을 선택하면 여기에 미리보기가 표시됩니다.</small></div>'};item.append(media,name,remove);grid.append(item)});event.target.value=''}
+
+
+/* ------------------------------------------------------------------
+   Experiment-specific draggable workbenches
+   All quantitative readouts are educational models, not lab measurements.
+------------------------------------------------------------------- */
+const workspaceCatalog={
+ vitamin:{title:'비타민 C 적정 실험대',hint:'플라스크·뷰렛·지시약을 배치하고 적정 진행을 관찰하세요.',action:'아이오딘 한 방울 추가',tools:[
+  ['burette','뷰렛','적정 용액을 떨어뜨리는 도구','▥'],['sampleFlask','시료 삼각 플라스크','비타민 C 시료가 담긴 플라스크','⚗'],['iodineBottle','아이오딘 용액','교사가 준비한 표준 용액','滴'],['starchDropper','전분 지시약','종말점 발색을 관찰하는 지시약','◉'],['stand','뷰렛 스탠드','뷰렛을 고정하는 지지대','⊥'],['whiteTile','흰색 받침','용액의 색 변화를 관찰하는 받침','▱']
+ ]},
+ cell:{title:'다니엘 전지 조립 실험대',hint:'비커와 전극을 배치하고, 리드를 선택한 뒤 단자 두 곳을 차례로 연결하세요.',action:'전압 측정',tools:[
+  ['znBeaker','아연 이온 용액 비커','ZnSO₄ 용액을 담은 비커(모형)','◫'],['znElectrode','아연 전극','산화 전극 · 음극(−)','▮'],['cuBeaker','구리 이온 용액 비커','CuSO₄ 용액을 담은 비커(모형)','◫'],['cuElectrode','구리 전극','환원 전극 · 양극(+)','▮'],['saltBridge','염다리','두 용액의 이온 이동 통로','∩'],['multimeter','디지털 멀티미터','V 단자와 COM 단자로 전위차 측정','▣'],['blackLead','검정 바나나 리드','COM ↔ 아연 전극(−) 연결','━'],['redLead','빨강 바나나 리드','V ↔ 구리 전극(+) 연결','━']
+ ]},
+ filter:{title:'간이 정수기 제작 실험대',hint:'여과 기둥과 여과재를 배치해 층의 역할을 비교하세요.',action:'여과 모델 실행',tools:[
+  ['filterColumn','투명 여과 기둥','여과재를 층층이 담는 기둥','▤'],['gravel','자갈층','큰 입자를 걸러내는 층','●'],['sand','모래층','작은 입자를 포집하는 층','⋮'],['carbon','활성탄층','일부 용존 물질을 흡착하는 층','⬡'],['cotton','솜 마개','여과재가 빠져나가는 것을 줄이는 층','☁'],['muddyWater','탁한 물 시료','탁도 비교용 모형 시료','◉'],['cleanBeaker','여과액 비커','여과 전후를 비교하는 용기','◫'],['turbidityMeter','탁도 비교기','상대 탁도 변화를 보여주는 모형 측정기','▥']
+ ]},
+ aspirin:{title:'아스피린 합성·정제 관찰대',hint:'반응·결정화·분리·질량 측정에 해당하는 도구를 배치하세요. 실제 합성 절차를 안내하는 화면이 아닌 개념 모형입니다.',action:'합성·결정화 모델 보기',tools:[
+  ['reactionVessel','반응 용기','반응 전후 물질 변화를 나타내는 모형','⚗'],['reactantA','반응물 A · 살리실산','반응물 표시 카드(모형)','A'],['reactantB','반응물 B','반응물 표시 카드(모형)','B'],['coolingBath','냉각 용기','결정화 과정의 개념 모형','❄'],['filterFunnel','여과 장치','결정과 용액을 분리하는 장치','▽'],['crystalDish','결정 접시','생성물 결정 관찰','◇'],['balance','전자저울','회수된 생성물 질량 비교','⚖']
+ ]},
+ oscillating:{title:'화학 반응 관찰 실험대',hint:'선택한 반응에 맞는 모형 용기·시약·관찰 도구를 배치하세요.',action:'색 변화 모델 시작',tools:[]}
+};
+workspaceCatalog.oscillating.tools=[
+ ['reactionBeaker','반응 비커','색 변화 관찰용 모형 비커','◫'],['solutionA','반응 용액 A','교사가 준비한 반응 용액(모형)','A'],['solutionB','반응 용액 B','교사가 준비한 반응 용액(모형)','B'],['starchIndicator','전분 지시약','아이오딘 관련 색 변화 관찰','◉'],['timer','스톱워치','색 변화의 시간 간격 기록','◷']
+];
+
+let workspaceItems=[],workspaceConnections={},activeCableUid=null,pendingPort=null,dragState=null,cellMeasured=false,workspaceUid=1,workspaceAdditions={},pendingReagentAction=null;
+const reagentTypes=new Set(['iodineBottle','starchDropper','reactantA','reactantB','solutionA','solutionB','starchIndicator','manganeseSolution','reducingSolution','phIndicator','muddyWater']);
+const reagentTargets={iodineBottle:['burette'],starchDropper:['sampleFlask'],reactantA:['reactionVessel'],reactantB:['reactionVessel'],solutionA:['reactionBeaker'],solutionB:['reactionBeaker'],starchIndicator:['reactionBeaker'],manganeseSolution:['reactionBeaker'],reducingSolution:['reactionBeaker'],phIndicator:['reactionBeaker'],muddyWater:['filterColumn']};
+function additionColor(type){return ({iodineBottle:'#a88951',starchDropper:'#7f98b5',reactantA:'#c9bda1',reactantB:'#abc3d0',solutionA:'#9fc9d7',solutionB:'#c9a7bf',starchIndicator:'#849dc0',manganeseSolution:'#79469e',reducingSolution:'#a8b7a0',phIndicator:'#84a98e',muddyWater:'#907c55'})[type]||'#a9d5dc';}
+function findNearbyReceiver(type,point){
+ const targets=reagentTargets[type]||[];let best=null,bestD=Infinity;
+ workspaceItems.forEach(item=>{if(!targets.includes(item.type))return;const d=Math.hypot((item.x-point.x)*.82,item.y-point.y);if(d<23&&d<bestD){best=item;bestD=d;}});
+ return best;
+}
+function showReagentMenu(reagentUid,receiverUid){
+ const surface=document.getElementById('benchSurface');if(!surface)return;
+ surface.querySelector('.reagent-context')?.remove();const reagent=workspaceItems.find(i=>i.uid===reagentUid),receiver=workspaceItems.find(i=>i.uid===receiverUid);if(!reagent||!receiver)return;
+ const name=toolByType(reagent.type)[1],target=toolByType(receiver.type)[1];
+ let actions=['붓기','조금 넣기'];if(['starchDropper','starchIndicator','phIndicator'].includes(reagent.type))actions=['한 방울 넣기','스포이드로 옮기기'];if(['reactantA','reactantB'].includes(reagent.type))actions=['조금 덜어 넣기','옮기기'];
+ const menu=document.createElement('div');menu.className='reagent-context';menu.setAttribute('role','dialog');menu.setAttribute('aria-label','시약 조작 선택');
+ menu.innerHTML=`<b>${name} → ${target}</b><small>가상 실험 조작을 선택하세요. 선택 결과는 개념 시각화에만 반영됩니다.</small><div class="reagent-actions">${actions.map(a=>`<button type="button" data-reagent-action="${a}">${a}</button>`).join('')}<button type="button" class="cancel" data-reagent-action="취소">취소</button></div>`;
+ const x=Math.max(8,Math.min(surface.clientWidth-200,surface.clientWidth*receiver.x/100-88));const y=Math.max(8,Math.min(surface.clientHeight-150,surface.clientHeight*receiver.y/100+35));menu.style.left=x+'px';menu.style.top=y+'px';surface.append(menu);pendingReagentAction={reagentUid,receiverUid};
+}
+function applyReagentAction(action){
+ if(!pendingReagentAction)return;const {reagentUid,receiverUid}=pendingReagentAction;const reagent=workspaceItems.find(i=>i.uid===reagentUid),receiver=workspaceItems.find(i=>i.uid===receiverUid);pendingReagentAction=null;document.querySelector('.reagent-context')?.remove();if(action==='취소'||!reagent||!receiver)return;
+ (workspaceAdditions[receiverUid] ||= []).push({type:reagent.type,action});
+ renderPlacedItems();refreshWorkspaceMetrics();
+ const label=toolByType(reagent.type)[1],target=toolByType(receiver.type)[1];
+ if(current==='vitamin'&&reagent.type==='iodineBottle'){
+  values.vitamin[1]=Math.min(150,(values.vitamin[1]||0)+5);const inputs=document.querySelectorAll('#controls input');if(inputs[1])inputs[1].value=values.vitamin[1];const out=document.getElementById('out1');if(out)out.textContent=values.vitamin[1]+' %';draw();
+ }
+ benchStatus(`${label}을(를) ${target}에 ${action} 처리했습니다. 용기 표시와 관찰 모델이 갱신되었습니다.`, 'ok');
+}
+
+function currentTools(){
+ if(current==='oscillating'&&chemMode==='ch')return [
+  ['reactionBeaker','반응 비커','색 변화 관찰용 모형 비커','◫'],['manganeseSolution','망가니즈 용액 모형','산화 상태에 따른 색 변화 관찰(모형)','紫'],['reducingSolution','환원 용액 모형','교사가 준비한 반응 용액(모형)','R'],['phIndicator','pH 지시 도구','용액 조건을 비교하는 모형 도구','pH'],['timer','스톱워치','색 변화의 시간 간격 기록','◷']
+ ];
+ return workspaceCatalog[current]?.tools||[];
+}
+function toolByType(type){return currentTools().find(t=>t[0]===type)||['unknown','실험 도구','', '•'];}
+function uid(){return 'obj'+(workspaceUid++);}
+function toolIllustration(type){
+ const base=(content)=>`<svg viewBox="0 0 72 60" aria-hidden="true" xmlns="http://www.w3.org/2000/svg">${content}</svg>`;
+ const line='#496773', glass='#dcecf0', dark='#344e58';
+ const icons={
+  burette:base(`<path d="M32 5h8v5h-8zM34 10v34" fill="none" stroke="${line}" stroke-width="2.5"/><path class="vessel-liquid" d="M34 17h4v25h-4z" fill="#b68b50" opacity=".72"/><path d="M29 17h14M29 24h14M29 31h14M29 38h14" stroke="#6f8993" stroke-width="1.5"/><path d="M36 44v6m-7 0h14m-4 0v5" stroke="${line}" stroke-width="2"/><path d="M31 14h10" stroke="#8bb5bf" stroke-width="4"/>`),
+  sampleFlask:base(`<path d="M29 6h14M32 6v17L17 47q-3 6 5 7h28q8-1 5-7L40 23V6" fill="${glass}" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/><path d="M23 43q13-5 27 0l5 8H18z" class="vessel-liquid" fill="#a9d5dc"/><path d="M27 36h18" stroke="#86aeb8" stroke-width="1.5"/>`),
+  iodineBottle:base(`<path d="M28 5h16v8l5 5v33q0 4-5 4H28q-5 0-5-4V18l5-5z" fill="#f3ead8" stroke="${line}" stroke-width="2.2"/><path d="M28 5h16v8H28z" fill="#c9d5d8" stroke="${line}" stroke-width="1.5"/><path d="M25 31h22v17H25z" fill="#b68b50" opacity=".9"/><path d="M27 27h18v5H27z" fill="#fff"/><text x="36" y="31" font-size="5" text-anchor="middle" fill="${dark}">I₂</text>`),
+  starchDropper:base(`<path d="M31 6h10v7H31z" fill="#8ba1aa" stroke="${line}" stroke-width="1.5"/><path d="M33 13h6v7l7 23q2 6-4 6H30q-6 0-4-6l7-23z" fill="#e8f0f4" stroke="${line}" stroke-width="2"/><path d="M30 36h12l3 9q1 3-3 3H30q-4 0-3-3z" fill="#8da9c4"/><path d="M34 4q2-4 4 0v2h-4z" fill="#c1d0d5"/>`),
+  stand:base(`<path d="M17 52h39M36 8v44" stroke="${line}" stroke-width="3" stroke-linecap="round"/><path d="M36 15h18v4H36M49 19v8M41 27h16" fill="none" stroke="#6c8792" stroke-width="2.5"/><path d="M48 27v-5" stroke="#6c8792" stroke-width="2"/><path d="M25 52v-4m22 4v-4" stroke="#6c8792" stroke-width="2"/>`),
+  whiteTile:base(`<rect x="10" y="12" width="52" height="36" rx="4" fill="#fff" stroke="#9aafb7" stroke-width="2"/><path d="M15 18h42v24H15z" fill="#f4f7f8" stroke="#d6e0e3"/><path d="M18 46h36" stroke="#b6c6cb" stroke-width="2"/>`),
+  znBeaker:base(`<path d="M18 12h36l-3 39H21z" fill="${glass}" stroke="${line}" stroke-width="2.5"/><path d="M20 31h32l-2 18H22z" fill="#b4cfda"/><path d="M15 12h42" stroke="${line}" stroke-width="3"/><text x="36" y="43" font-size="8" fill="${dark}" text-anchor="middle">ZnSO₄</text>`),
+  cuBeaker:base(`<path d="M18 12h36l-3 39H21z" fill="${glass}" stroke="${line}" stroke-width="2.5"/><path d="M20 31h32l-2 18H22z" fill="#5c9ed1" opacity=".75"/><path d="M15 12h42" stroke="${line}" stroke-width="3"/><text x="36" y="43" font-size="8" fill="#fff" text-anchor="middle">CuSO₄</text>`),
+  znElectrode:base(`<path d="M29 8h14v8H29z" fill="#54656d"/><rect x="31" y="16" width="10" height="38" rx="2" fill="#b9c2c6" stroke="${line}"/><path d="M33 20h6" stroke="#fff" stroke-width="2"/><text x="36" y="49" font-size="7" text-anchor="middle" fill="${dark}">Zn</text>`),
+  cuElectrode:base(`<path d="M29 8h14v8H29z" fill="#54656d"/><rect x="31" y="16" width="10" height="38" rx="2" fill="#cf8859" stroke="#965a37"/><path d="M33 20h6" stroke="#f8d2b4" stroke-width="2"/><text x="36" y="49" font-size="7" text-anchor="middle" fill="#fff">Cu</text>`),
+  saltBridge:base(`<path d="M16 16v17q0 15 14 15h12q14 0 14-15V16" fill="none" stroke="#5c8994" stroke-width="8" stroke-linecap="round"/><path d="M16 16v17q0 15 14 15h12q14 0 14-15V16" fill="none" stroke="#e5f4f5" stroke-width="4" stroke-linecap="round"/><path d="M12 11h8m32 0h8" stroke="${line}" stroke-width="2"/>`),
+  multimeter:base(`<rect x="9" y="6" width="54" height="47" rx="7" fill="#d8e0e3" stroke="#526a74" stroke-width="2.5"/><rect x="17" y="12" width="38" height="13" rx="2" fill="#d8f0d6" stroke="#839f8a"/><text x="36" y="22" font-size="8" text-anchor="middle" fill="#33573d">0.000 V</text><circle cx="36" cy="38" r="7" fill="#8598a0" stroke="#526a74" stroke-width="2"/><path d="M36 32v-4" stroke="#fff" stroke-width="2.5"/><circle cx="21" cy="48" r="2.5" fill="#303a3e"/><circle cx="51" cy="48" r="2.5" fill="#d34841"/>`),
+  blackLead:base(`<path d="M13 38q2-23 24-23t22 23" fill="none" stroke="#343a3e" stroke-width="5" stroke-linecap="round"/><path d="M10 35l7 0 2 14-11 0zM53 35h7l2 14H51z" fill="#343a3e"/><path d="M13 49v5m46-5v5" stroke="#8b969b" stroke-width="3"/>`),
+  redLead:base(`<path d="M13 38q2-23 24-23t22 23" fill="none" stroke="#d74d45" stroke-width="5" stroke-linecap="round"/><path d="M10 35l7 0 2 14-11 0zM53 35h7l2 14H51z" fill="#c63e38"/><path d="M13 49v5m46-5v5" stroke="#8b969b" stroke-width="3"/>`),
+  filterColumn:base(`<path d="M25 5h22v48H25z" fill="#eaf5f7" fill-opacity=".8" stroke="${line}" stroke-width="2.3"/><path d="M27 14h18v9H27z" fill="#a9b8aa"/><path d="M27 24h18v9H27z" fill="#d3c49d"/><path d="M27 34h18v10H27z" fill="#424b4d"/><path d="M25 5h22M25 53h22" stroke="${line}" stroke-width="2.5"/>`),
+  gravel:base(`<path d="M11 39q0-8 8-8h34q8 0 8 8v11H11z" fill="#e4edf0" stroke="${line}" stroke-width="2"/><g fill="#9b9b89" stroke="#697a7c" stroke-width="1"><circle cx="22" cy="38" r="6"/><circle cx="35" cy="35" r="7"/><circle cx="48" cy="40" r="6"/><circle cx="30" cy="46" r="4"/><circle cx="43" cy="47" r="4"/></g>`),
+  sand:base(`<path d="M11 39q0-8 8-8h34q8 0 8 8v11H11z" fill="#e4edf0" stroke="${line}" stroke-width="2"/><path d="M14 39q20-8 44 0v9H14z" fill="#d6bd82"/><g fill="#a98e58"><circle cx="20" cy="41" r="1"/><circle cx="27" cy="44" r="1"/><circle cx="36" cy="40" r="1"/><circle cx="48" cy="44" r="1"/><circle cx="54" cy="40" r="1"/></g>`),
+  carbon:base(`<path d="M11 39q0-8 8-8h34q8 0 8 8v11H11z" fill="#e4edf0" stroke="${line}" stroke-width="2"/><path d="M14 39l6-7 8 2 3 8-6 7-8-3zM33 39l7-8 8 3 2 8-7 6-9-2zM48 40l6-5 5 6-3 7h-7z" fill="#30383c" stroke="#171e22" stroke-width="1"/>`),
+  cotton:base(`<path d="M13 38h46v11H13z" fill="#f0f4f5" stroke="${line}" stroke-width="2"/><g fill="#fff" stroke="#bbcbd0" stroke-width="1.5"><circle cx="23" cy="34" r="9"/><circle cx="34" cy="31" r="10"/><circle cx="46" cy="35" r="9"/><circle cx="31" cy="42" r="9"/></g>`),
+  muddyWater:base(`<path d="M26 6h20v7l5 6v31q0 4-5 4H26q-4 0-4-4V19l4-6z" fill="#edf2ee" stroke="${line}" stroke-width="2"/><path d="M24 32h24v17H24z" fill="#907c55"/><path d="M26 37q7-5 13 0t9 0" fill="none" stroke="#c5ad7d" stroke-width="2"/><path d="M28 6h16v7H28z" fill="#aebdc1" stroke="${line}"/>`),
+  cleanBeaker:base(`<path d="M18 12h36l-3 39H21z" fill="#e9f5f7" stroke="${line}" stroke-width="2.5"/><path d="M20 30h32l-2 19H22z" fill="#9dc9d6" opacity=".65"/><path d="M15 12h42" stroke="${line}" stroke-width="3"/><path d="M28 37l5 5 12-14" fill="none" stroke="#fff" stroke-width="2.2"/>`),
+  turbidityMeter:base(`<rect x="10" y="6" width="52" height="48" rx="6" fill="#d9e2e5" stroke="#536b75" stroke-width="2"/><rect x="17" y="12" width="38" height="13" rx="2" fill="#d9efd9" stroke="#8ca58f"/><text x="36" y="21" font-size="7" text-anchor="middle" fill="#42614a">NTU</text><path d="M25 31h22v15H25z" fill="#eaf4f6" stroke="#6c8790"/><path d="M29 36h14" stroke="#8bb7c1" stroke-width="3"/>`),
+  reactionVessel:base(`<path d="M29 6h14M32 6v17L17 47q-3 6 5 7h28q8-1 5-7L40 23V6" fill="#e5f0f2" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/><path class="vessel-liquid" d="M23 42q13-5 27 0l5 9H18z" fill="#a9d5dc"/><path d="M27 35h18" stroke="#86aeb8" stroke-width="1.5"/>`),
+  reactantA:base(`<path d="M28 5h16v8l5 6v31q0 4-5 4H28q-5 0-5-4V19l5-6z" fill="#f5eee1" stroke="${line}" stroke-width="2"/><path d="M24 35h24v14H24z" fill="#e5dcc9"/><path d="M28 5h16v8H28z" fill="#c0cdd1"/><text x="36" y="31" font-size="7" text-anchor="middle" fill="${dark}">A</text>`),
+  reactantB:base(`<path d="M28 5h16v8l5 6v31q0 4-5 4H28q-5 0-5-4V19l5-6z" fill="#edf2f4" stroke="${line}" stroke-width="2"/><path d="M24 35h24v14H24z" fill="#b9d1db"/><path d="M28 5h16v8H28z" fill="#c0cdd1"/><text x="36" y="31" font-size="7" text-anchor="middle" fill="${dark}">B</text>`),
+  coolingBath:base(`<path d="M12 22h48l-5 30H17z" fill="#e6f1f6" stroke="#5e8ea2" stroke-width="2.5"/><path d="M16 36h40l-2 14H18z" fill="#9ccce0"/><g fill="#fff" stroke="#8db6c7"><path d="M25 27l6 6-6 6-6-6zM44 26l6 6-6 6-6-6z"/></g>`),
+  filterFunnel:base(`<path d="M12 8h48L42 31v20l-12 4V31z" fill="#e7f1f3" stroke="${line}" stroke-width="2.5" stroke-linejoin="round"/><path d="M18 12h36L39 30H33z" fill="#f8fbfb"/><path d="M27 19h18" stroke="#b9c8cb" stroke-width="2"/>`),
+  crystalDish:base(`<path d="M10 35q26 22 52 0l-5 13q-21 10-42 0z" fill="#e9f1f2" stroke="${line}" stroke-width="2"/><g fill="#b7dce5" stroke="#6996a2" stroke-width="1.2"><path d="M22 34l5-13 7 13zM34 35l7-17 8 17zM44 35l5-9 6 9z"/></g>`),
+  balance:base(`<rect x="10" y="43" width="52" height="9" rx="3" fill="#aebfc5" stroke="${line}"/><path d="M36 9v34M20 14h32" stroke="${line}" stroke-width="2.5"/><path d="M20 14l-8 20h16zM52 14l-8 20h16z" fill="#e6eef0" stroke="#627d87" stroke-width="1.8"/><rect x="27" y="5" width="18" height="7" rx="2" fill="#d6e2e5" stroke="${line}"/>`),
+  reactionBeaker:base(`<path d="M20 9h32l-3 43H23z" fill="#e7f2f4" stroke="${line}" stroke-width="2.5"/><path d="M22 32h28l-1 18H23z" fill="#a8d1d9"/><path d="M17 9h38" stroke="${line}" stroke-width="3"/>`),
+  solutionA:base(`<path d="M28 5h16v8l5 6v31q0 4-5 4H28q-5 0-5-4V19l5-6z" fill="#eef4f6" stroke="${line}" stroke-width="2"/><path d="M24 34h24v15H24z" fill="#9fc9d7"/><path d="M28 5h16v8H28z" fill="#bacbd0"/><text x="36" y="31" font-size="7" text-anchor="middle" fill="${dark}">A</text>`),
+  solutionB:base(`<path d="M28 5h16v8l5 6v31q0 4-5 4H28q-5 0-5-4V19l5-6z" fill="#eef4f6" stroke="${line}" stroke-width="2"/><path d="M24 34h24v15H24z" fill="#c9a7bf"/><path d="M28 5h16v8H28z" fill="#bacbd0"/><text x="36" y="31" font-size="7" text-anchor="middle" fill="${dark}">B</text>`),
+  starchIndicator:base(`<path d="M28 5h16v8l5 6v31q0 4-5 4H28q-5 0-5-4V19l5-6z" fill="#f0f4f5" stroke="${line}" stroke-width="2"/><path d="M24 34h24v15H24z" fill="#8aa4c3"/><path d="M28 5h16v8H28z" fill="#bacbd0"/><path d="M32 28h8" stroke="#fff" stroke-width="2"/>`),
+  timer:base(`<circle cx="36" cy="32" r="21" fill="#e4ecef" stroke="${line}" stroke-width="2.5"/><path d="M30 6h12v5H30zM36 11v5" fill="#8298a1" stroke="${line}" stroke-width="1.5"/><path d="M36 18v14l9 5" fill="none" stroke="#4c7682" stroke-width="2.5" stroke-linecap="round"/><circle cx="36" cy="32" r="2" fill="${dark}"/>`),
+  manganeseSolution:base(`<path d="M28 5h16v8l5 6v31q0 4-5 4H28q-5 0-5-4V19l5-6z" fill="#f0f2f3" stroke="${line}" stroke-width="2"/><path d="M24 33h24v16H24z" fill="#79469e"/><path d="M28 5h16v8H28z" fill="#bacbd0"/><text x="36" y="30" font-size="6" text-anchor="middle" fill="${dark}">Mn</text>`),
+  reducingSolution:base(`<path d="M28 5h16v8l5 6v31q0 4-5 4H28q-5 0-5-4V19l5-6z" fill="#f0f2f3" stroke="${line}" stroke-width="2"/><path d="M24 33h24v16H24z" fill="#a8b7a0"/><path d="M28 5h16v8H28z" fill="#bacbd0"/><text x="36" y="30" font-size="6" text-anchor="middle" fill="${dark}">R</text>`),
+  phIndicator:base(`<rect x="11" y="18" width="50" height="27" rx="4" fill="#f2f5f2" stroke="${line}" stroke-width="2"/><path d="M17 24h10v15H17z" fill="#e4d66a"/><path d="M31 24h10v15H31z" fill="#7cb98a"/><path d="M45 24h10v15H45z" fill="#9ca6d4"/><text x="36" y="12" font-size="8" text-anchor="middle" fill="${dark}">pH</text>`)
+ };
+ return icons[type]||base(`<rect x="15" y="11" width="42" height="38" rx="7" fill="#e3edf0" stroke="${line}" stroke-width="2"/><circle cx="36" cy="30" r="8" fill="#9ebdc6"/><path d="M25 43h22" stroke="${line}" stroke-width="2"/>`);
+}
+function renderToolRack(){
+ const list=document.getElementById('toolList');if(!list)return;
+ list.innerHTML=currentTools().map(t=>`<button class="tool-card" type="button" data-tool="${t[0]}" title="${t[2]}"><span class="tool-symbol">${toolIllustration(t[0])}</span><span class="tool-copy"><b>${t[1]}</b><small>${t[2]}</small></span><span class="drag-mark">⠿</span></button>`).join('');
+}
+function objectMarkup(item){
+ const t=toolByType(item.type), label=t[1];
+ if(item.type==='znBeaker'||item.type==='cuBeaker'){const additions=workspaceAdditions[item.uid]||[];return `<div class="object-art beaker-art ${item.type}"><i></i><b>${item.type==='znBeaker'?'ZnSO₄':'CuSO₄'}</b></div><span class="object-label">${label}</span>${additions.length?`<span class="addition-chip">${additions.length}회 조작</span>`:''}`;}
+ if(item.type==='znElectrode'||item.type==='cuElectrode')return `<div class="object-art electrode-art ${item.type}"><i class="clip-top"></i><i class="metal-strip"></i><b>${item.type==='znElectrode'?'Zn':'Cu'}</b></div><span class="object-label">${label}</span><button class="port electrode-port" data-port="clip" title="바나나 집게 연결점">●</button>`;
+ if(item.type==='multimeter')return `<div class="meter-art"><div class="meter-display" id="meterValue">— V</div><div class="meter-brand">DIGITAL MULTIMETER</div><div class="meter-dial">◉</div><button class="port meter-port port-v" data-port="V" title="빨강 리드 단자 V">V</button><button class="port meter-port port-com" data-port="COM" title="검정 리드 단자 COM">COM</button></div><span class="object-label">${label}</span>`;
+ if(item.type==='saltBridge')return `<div class="object-art salt-art"><i></i><b>K⁺ / NO₃⁻</b></div><span class="object-label">${label}</span>`;
+ if(item.type==='blackLead'||item.type==='redLead')return `<div class="lead-art ${item.type}"><span></span><span></span><i></i></div><button class="lead-select ${activeCableUid===item.uid?'selected':''}" data-lead="${item.uid}">${activeCableUid===item.uid?'연결 중':'연결하기'}</button><span class="object-label">${label}</span>`;
+ const additions=workspaceAdditions[item.uid]||[];
+ const fill=additions.length?additionColor(additions[additions.length-1].type):'#a9d5dc';
+ const isVessel=['sampleFlask','reactionVessel','reactionBeaker','filterColumn','cleanBeaker'].includes(item.type);
+ return `<div class="object-art generic-art type-${item.type}">${toolIllustration(item.type)}</div><span class="object-label">${label}</span>${additions.length?`<span class="addition-chip">${additions.length}회 조작 · 내용물 변화</span>`:''}`;
+}
+function renderPlacedItems(){
+ const surface=document.getElementById('benchSurface');if(!surface)return;
+ surface.querySelectorAll('.lab-object,.bench-empty,.cable-layer,.reagent-context').forEach(e=>e.remove());
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','cable-layer');svg.setAttribute('id','cableLayer');svg.setAttribute('viewBox','0 0 1000 600');svg.setAttribute('preserveAspectRatio','none');surface.append(svg);
+ workspaceItems.forEach(item=>{
+  const el=document.createElement('div');el.className='lab-object '+(activeCableUid===item.uid?'is-active-cable':'');el.dataset.uid=item.uid;el.dataset.type=item.type;const additions=workspaceAdditions[item.uid]||[];el.dataset.hasAdditions=additions.length?'true':'false';if(additions.length)el.style.setProperty('--liquid-color',additionColor(additions[additions.length-1].type));el.style.left=item.x+'%';el.style.top=item.y+'%';el.innerHTML=objectMarkup(item);surface.append(el);
+ });
+ if(!workspaceItems.length){const empty=document.createElement('div');empty.className='bench-empty';empty.innerHTML='실험대가 비어 있습니다.<br><small>왼쪽 보관대에서 도구를 끌어다 놓으세요.</small>';surface.append(empty);}
+ drawWorkspaceConnections();
+}
+function renderWorkspace(){
+ const spec=workspaceCatalog[current];if(!spec)return;
+ document.getElementById('benchTitle').textContent=current==='oscillating'?(chemMode==='br'?'브릭스-라우셔 관찰대':'화학 카멜레온 관찰대'):spec.title;
+ document.getElementById('benchHint').textContent=current==='cell'?'부품을 배치한 뒤 리드를 선택하고 연결점을 차례로 누르세요.':spec.hint;
+ renderToolRack();renderPlacedItems();renderBenchActions();refreshWorkspaceMetrics();
+}
+function renderBenchActions(){
+ const el=document.getElementById('benchActions');if(!el)return;
+ let label=workspaceCatalog[current]?.action||'모델 실행';if(current==='oscillating')label=running?'Ⅱ 일시정지':'색 변화 모델 시작';
+ el.innerHTML=`<button class="bench-run" type="button" id="benchRun">${label}</button><button class="bench-clear" type="button" id="benchClear">실험대 비우기</button>`;
+}
+function benchStatus(msg,type='info'){const el=document.getElementById('benchStatus');if(el){el.textContent=msg;el.dataset.kind=type;}}
+function surfacePoint(clientX,clientY){const r=document.getElementById('benchSurface').getBoundingClientRect();return {x:Math.max(7,Math.min(93,(clientX-r.left)/r.width*100)),y:Math.max(14,Math.min(63,(clientY-r.top)/r.height*100))};}
+function makeGhost(label,x,y){const g=document.createElement('div');g.className='drag-ghost';g.textContent=label;g.style.left=x+'px';g.style.top=y+'px';document.body.append(g);return g;}
+document.addEventListener('pointerdown',e=>{
+ const tool=e.target.closest('[data-tool]');const placed=e.target.closest('.lab-object');
+ if(e.target.closest('.port,.lead-select'))return;
+ if(tool){const t=toolByType(tool.dataset.tool);dragState={kind:'new',type:tool.dataset.tool,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false};dragState.ghost=makeGhost(t[1],e.clientX,e.clientY);e.preventDefault();return;}
+ if(placed){dragState={kind:'move',uid:placed.dataset.uid,startX:e.clientX,startY:e.clientY,x:e.clientX,y:e.clientY,moved:false};const item=workspaceItems.find(i=>i.uid===dragState.uid);dragState.ghost=makeGhost(toolByType(item.type)[1],e.clientX,e.clientY);e.preventDefault();}
+});
+document.addEventListener('pointermove',e=>{if(!dragState)return;dragState.x=e.clientX;dragState.y=e.clientY;if(Math.hypot(e.clientX-dragState.startX,e.clientY-dragState.startY)>5)dragState.moved=true;if(dragState.ghost){dragState.ghost.style.left=e.clientX+'px';dragState.ghost.style.top=e.clientY+'px';}});
+document.addEventListener('pointerup',e=>{
+ if(!dragState)return;const d=dragState;dragState=null;if(d.ghost)d.ghost.remove();if(!d.moved)return;
+ const surface=document.getElementById('benchSurface'),r=surface?.getBoundingClientRect();if(!r||e.clientX<r.left||e.clientX>r.right||e.clientY<r.top||e.clientY>r.bottom){benchStatus('도구를 실험대 안쪽에 놓아 주세요.','warn');return;}
+ const pt=surfacePoint(e.clientX,e.clientY);let movedUid=d.uid;
+ if(d.kind==='new'){const added={uid:uid(),type:d.type,x:pt.x,y:pt.y};workspaceItems.push(added);movedUid=added.uid;}
+ else{const item=workspaceItems.find(i=>i.uid===d.uid);if(item){item.x=pt.x;item.y=pt.y;}}
+ const movedItem=workspaceItems.find(i=>i.uid===movedUid);if(movedItem)tryDockObject(movedItem,pt);
+ cellMeasured=false;renderPlacedItems();renderBenchActions();refreshWorkspaceMetrics();
+ const movedAfter=workspaceItems.find(i=>i.uid===movedUid);const receiver=movedAfter&&!workspaceAttachments[movedUid]&&reagentTypes.has(movedAfter.type)?findNearbyReceiver(movedAfter.type,pt):null;
+ if(receiver){showReagentMenu(movedUid,receiver.uid);benchStatus('용기 가까이에 도착했습니다. 가상 조작 메뉴에서 수행할 작업을 선택하세요.','info');renderProtocol();return;}
+ if(current==='cell')benchStatus('도구 배치가 갱신되었습니다. 오른쪽 실험 노트의 현재 단계와 전극·염다리 위치를 확인하세요.','info');else if(movedAfter&&reagentTypes.has(movedAfter.type))benchStatus('시약 모형을 해당 용기 가까이 옮기면 조작 메뉴가 열립니다.','info');else benchStatus('도구 배치가 갱신되었습니다. 현재 단계의 완료 조건을 확인하세요.','ok');
+ renderProtocol();
+});
+document.addEventListener('click',e=>{
+ const keyboardTool=e.target.closest('[data-tool]');if(keyboardTool&&e.detail===0){const type=keyboardTool.dataset.tool;const existing=workspaceItems.filter(i=>i.type===type).length;const added={uid:uid(),type,x:35+(existing%3)*14,y:49+(existing%2)*8};workspaceItems.push(added);tryDockObject(added,{x:added.x,y:added.y});renderPlacedItems();benchStatus(toolByType(type)[1]+'을 실험대에 배치했습니다.','ok');renderProtocol();return;}
+ const reagentAction=e.target.closest('[data-reagent-action]');if(reagentAction){applyReagentAction(reagentAction.dataset.reagentAction);return;}
+ const lead=e.target.closest('[data-lead]');if(lead){activeCableUid=lead.dataset.lead;pendingPort=null;renderPlacedItems();benchStatus('연결할 단자를 선택하세요. 먼저 멀티미터 단자를 누른 다음 해당 전극의 집게 연결점을 누르세요.','info');return;}
+ const port=e.target.closest('[data-port]');if(port){handleWorkspacePort(port);return;}
+ if(e.target.closest('#benchClear')){workspaceItems=[];workspaceConnections={};workspaceAdditions={};workspaceAttachments={};pendingReagentAction=null;activeCableUid=null;pendingPort=null;cellMeasured=false;renderPlacedItems();renderBenchActions();refreshWorkspaceMetrics();benchStatus('실험대를 비웠습니다. 오른쪽 안내의 현재 단계부터 다시 수행하세요.');renderProtocol();return;}
+ if(e.target.closest('#benchRun')){runWorkspaceAction();return;}
+});
+
+document.addEventListener('click',e=>{
+ if(e.target.closest('#protocolPrev')){protocolPrev();return;}
+ if(e.target.closest('#protocolNext')){protocolNext();return;}
+ if(e.target.closest('#protocolHintToggle')){const h=document.getElementById('protocolHint');if(h){h.hidden=!h.hidden;const b=document.getElementById('protocolHintToggle');if(b)b.textContent=h.hidden?'힌트 보기':'힌트 숨기기';}return;}
+ if(e.target.closest('#protocolRestart')){protocolRestart();return;}
+ const action=e.target.closest('[data-protocol-action]');if(action){protocolAction(action.dataset.protocolAction);return;}
+});
+
+function handleWorkspacePort(port){
+ if(!activeCableUid){benchStatus('먼저 검정 또는 빨강 리드를 배치한 뒤 리드의 [연결하기]를 선택하세요.','warn');return;}
+ const obj=port.closest('.lab-object');if(!obj)return;const target={uid:obj.dataset.uid,port:port.dataset.port};
+ if(!pendingPort){pendingPort=target;benchStatus('첫 번째 연결점이 선택됐습니다. 반대쪽 연결점을 누르세요.','info');return;}
+ const a=pendingPort,b=target,cable=workspaceItems.find(i=>i.uid===activeCableUid);if(!cable){pendingPort=null;activeCableUid=null;return;}
+ const pair=[`${a.uid}:${a.port}`,`${b.uid}:${b.port}`];
+ const types=pair.map(k=>{const [id]=k.split(':');return workspaceItems.find(i=>i.uid===id)?.type+':'+k.split(':')[1];});
+ const expected=cable.type==='blackLead'?['multimeter:COM','znElectrode:clip']:['multimeter:V','cuElectrode:clip'];
+ if(types.includes(expected[0])&&types.includes(expected[1])&&a.uid!==b.uid){workspaceConnections[cable.uid]={a,b};activeCableUid=null;pendingPort=null;cellMeasured=false;renderPlacedItems();refreshWorkspaceMetrics();benchStatus(cable.type==='blackLead'?'검정 리드 연결 완료: COM ↔ 아연 전극(−).':'빨강 리드 연결 완료: V ↔ 구리 전극(+).','ok');renderProtocol();}
+ else{pendingPort=null;benchStatus(cable.type==='blackLead'?'검정 리드 연결은 멀티미터 COM 단자와 아연 전극(−) 사이에 해야 합니다.':'빨강 리드 연결은 멀티미터 V 단자와 구리 전극(+) 사이에 해야 합니다.','warn');}
+}
+function connectionComplete(type){return Object.values(workspaceConnections).some(c=>{const t=workspaceItems.find(i=>i.uid===Object.keys(workspaceConnections).find(k=>workspaceConnections[k]===c))?.type;return t===type;});}
+function cellSetup(){
+ const have=t=>workspaceItems.some(i=>i.type===t), missing=[];
+ ['znBeaker','znElectrode','cuBeaker','cuElectrode','saltBridge','multimeter','blackLead','redLead'].forEach(t=>{if(!have(t))missing.push(toolByType(t)[1]);});
+ const linkOk=type=>{const entry=Object.entries(workspaceConnections).find(([id])=>workspaceItems.find(i=>i.uid===id)?.type===type);return !!entry;};
+ if(!linkOk('blackLead'))missing.push('검정 리드 연결(COM ↔ Zn)');if(!linkOk('redLead'))missing.push('빨강 리드 연결(V ↔ Cu)');
+ const pos=t=>workspaceItems.find(i=>i.type===t);
+ const near=(a,b,max)=>{const A=pos(a),B=pos(b);return A&&B&&Math.hypot(A.x-B.x,A.y-B.y)<max;};
+ if(have('znBeaker')&&have('znElectrode')&&!near('znBeaker','znElectrode',25))missing.push('아연 전극을 ZnSO₄ 비커 안쪽으로 이동');
+ if(have('cuBeaker')&&have('cuElectrode')&&!near('cuBeaker','cuElectrode',25))missing.push('구리 전극을 CuSO₄ 비커 안쪽으로 이동');
+ if(have('znBeaker')&&have('cuBeaker')&&have('saltBridge')){const a=pos('znBeaker'),b=pos('cuBeaker'),s=pos('saltBridge'),mx=(a.x+b.x)/2,my=(a.y+b.y)/2;if(Math.hypot(s.x-mx,s.y-my)>32)missing.push('염다리를 두 비커 사이로 이동');}
+ return missing;
+}
+function drawWorkspaceConnections(){
+ const svg=document.getElementById('cableLayer'),surface=document.getElementById('benchSurface');if(!svg||!surface)return;svg.innerHTML='';
+ const rect=surface.getBoundingClientRect();if(!rect.width)return;
+ Object.entries(workspaceConnections).forEach(([cableUid,c])=>{
+  const cable=workspaceItems.find(i=>i.uid===cableUid);if(!cable)return;const get=(x)=>surface.querySelector(`[data-uid="${x.uid}"] [data-port="${x.port}"]`);const a=get(c.a),b=get(c.b);if(!a||!b)return;const A=a.getBoundingClientRect(),B=b.getBoundingClientRect();const x1=(A.left+A.width/2-rect.left)/rect.width*1000,y1=(A.top+A.height/2-rect.top)/rect.height*600,x2=(B.left+B.width/2-rect.left)/rect.width*1000,y2=(B.top+B.height/2-rect.top)/rect.height*600;const mid=(x1+x2)/2;const path=document.createElementNS('http://www.w3.org/2000/svg','path');path.setAttribute('d',`M ${x1} ${y1} C ${mid} ${Math.min(y1,y2)-80}, ${mid} ${Math.min(y1,y2)-80}, ${x2} ${y2}`);path.setAttribute('fill','none');path.setAttribute('stroke',cable.type==='blackLead'?'#252a31':'#d94a43');path.setAttribute('stroke-width','8');path.setAttribute('stroke-linecap','round');path.setAttribute('filter','drop-shadow(0px 2px 1px #0002)');svg.append(path);
+ });
+}
+function refreshWorkspaceMetrics(){
+ if(current!=='cell')return;const meter=document.getElementById('meterValue');if(!meter)return;
+ const miss=cellSetup();if(cellMeasured&&!miss.length){const r=labs.cell.update(values.cell||[10,10]);meter.textContent=r.result;}else meter.textContent='— V';
+}
+function runWorkspaceAction(){
+ if(current==='cell'){
+  const missing=cellSetup();if(missing.length){benchStatus('아직 측정할 수 없습니다: '+missing.join(' · '),'warn');return;}
+  cellMeasured=true;const result=labs.cell.update(values.cell||[10,10]).result;refreshWorkspaceMetrics();benchStatus('회로와 염다리가 연결되었습니다. 교육용 네른스트 모델의 전압은 '+result+' 입니다. 실제 측정값은 실험 조건과 기기 상태에 따라 달라집니다.','ok');return;
+ }
+ if(current==='vitamin'){
+  const need=['burette','sampleFlask','iodineBottle','starchDropper'];const missing=need.filter(t=>!workspaceItems.some(i=>i.type===t));if(missing.length){benchStatus('적정 모형에 필요한 도구를 배치하세요: '+missing.map(t=>toolByType(t)[1]).join(' · '),'warn');return;}
+  values.vitamin[1]=Math.min(150,(values.vitamin[1]||0)+5);const inputs=document.querySelectorAll('#controls input');if(inputs[1])inputs[1].value=values.vitamin[1];const out=document.getElementById('out1');if(out)out.textContent=values.vitamin[1]+' %';draw();benchStatus('아이오딘 첨가량을 5%p 증가시켰습니다. 당량점 이후 남는 아이오딘이 전분과 발색하는 모델을 관찰하세요.','ok');return;
+ }
+ if(current==='filter'){
+  const need=['filterColumn','gravel','sand','carbon','muddyWater','cleanBeaker'];const missing=need.filter(t=>!workspaceItems.some(i=>i.type===t));if(missing.length){benchStatus('여과 모형에 필요한 구성 요소를 배치하세요: '+missing.map(t=>toolByType(t)[1]).join(' · '),'warn');return;}
+  draw();benchStatus('여과층이 구성되었습니다. 오른쪽 변인에서 여과층 단계와 초기 상대 탁도를 조절해 결과를 비교하세요. 이 값은 실측 결과가 아닌 설명용 모델입니다.','ok');return;
+ }
+ if(current==='aspirin'){
+  const need=['reactionVessel','reactantA','reactantB','coolingBath','filterFunnel','crystalDish','balance'];const missing=need.filter(t=>!workspaceItems.some(i=>i.type===t));if(missing.length){benchStatus('합성·정제 개념 모형의 도구를 배치하세요: '+missing.map(t=>toolByType(t)[1]).join(' · '),'warn');return;}
+  draw();benchStatus('반응물 몰수와 전환율을 오른쪽 변인에서 조절하고, 이론 생성량과 결정화·여과 손실의 차이를 살펴보세요. 실제 합성 절차나 조건을 재현하는 모형은 아닙니다.','ok');return;
+ }
+ if(current==='oscillating'){
+  const need=chemMode==='br'?['reactionBeaker','solutionA','solutionB','starchIndicator','timer']:['reactionBeaker','manganeseSolution','reducingSolution','phIndicator','timer'];const missing=need.filter(t=>!workspaceItems.some(i=>i.type===t));if(missing.length){benchStatus('관찰 모형의 도구를 배치하세요: '+missing.map(t=>toolByType(t)[1]).join(' · '),'warn');return;}
+  toggleRun();renderBenchActions();benchStatus('색 변화 개념 모델을 시작했습니다. 실제 반응 속도·색 변화와 동일한 실험 재현값은 아닙니다.','ok');return;
+ }
+}
+function resetLab(){stop();values[current]=labs[current].controls.map(c=>c[1]);if(current==='oscillating')values[current]=[3,0];renderControls();draw();workspaceItems=[];workspaceConnections={};workspaceAdditions={};workspaceAttachments={};pendingReagentAction=null;activeCableUid=null;pendingPort=null;cellMeasured=false;renderWorkspace();if(typeof initProtocol==='function')initProtocol();benchStatus('실험대와 단계 진행이 처음 상태로 초기화되었습니다.');}
+window.addEventListener('resize',()=>drawWorkspaceConnections());
+
+
+
+/* ------------------------------------------------------------------
+   Guided protocol layer inspired by LabXchange's action-tracked labs.
+   The tasks below are virtual/conceptual interactions, not laboratory
+   operating instructions or real reagent-handling procedures.
+------------------------------------------------------------------- */
+let workspaceAttachments={};
+let protocolState={index:0,data:{}};
+
+const protocolCatalog={
+ vitamin:[
+  {id:'sample-setup',title:'시료 플라스크와 흰색 받침을 배치하세요',instruction:'① 시료 삼각 플라스크를 보관대에서 실험대로 옮깁니다.\n② 흰색 받침을 함께 배치하고 플라스크를 받침 가까이에 놓습니다.',why:'흰색 배경은 용액의 색 변화를 더 뚜렷하게 관찰하도록 돕습니다.',hint:'두 도구를 먼저 실험대에 놓고, 플라스크를 흰색 받침 위쪽으로 옮겨 보세요.',check:'white-tile'},
+  {id:'mount-burette',title:'뷰렛을 뷰렛 스탠드에 장착하세요',instruction:'① 뷰렛 스탠드를 실험대에 배치합니다.\n② 뷰렛을 스탠드의 고정부 위치에 끌어다 놓습니다.\n③ 뷰렛이 스탠드에 결합되면 하나의 조립 장치로 표시됩니다.',why:'스탠드는 뷰렛을 안정적으로 지지해 적정 장치의 구조를 보여줍니다.',hint:'뷰렛을 스탠드 바로 위에 놓으면 장착 가능한 위치에 자동으로 맞춰집니다.',check:'burette-mounted'},
+  {id:'indicator',title:'시료에 전분 지시약을 추가하세요',instruction:'① 전분 지시약을 시료 플라스크 가까이 옮깁니다.\n② 나타나는 선택 메뉴에서 ‘지시약 한 방울 넣기’를 선택합니다.',why:'전분은 남아 있는 아이오딘 계열 화학종과 청남색 착물을 만들어 종말점 관찰을 돕습니다.',hint:'전분 지시약은 뷰렛이 아니라 시료 플라스크에 추가하는 단계입니다.',check:'starch-added'},
+  {id:'fill-burette',title:'뷰렛에 적정 용액을 준비하세요',instruction:'① 아이오딘 용액 모형을 뷰렛 가까이 옮깁니다.\n② 메뉴에서 ‘뷰렛 모형 채우기’를 선택합니다.\n③ 뷰렛에 용액이 준비되었다는 표시를 확인합니다.',why:'적정에서는 뷰렛이 첨가되는 표준 용액을 담는 장치라는 점을 확인합니다.',hint:'아이오딘 용액 모형은 시료 플라스크가 아닌 장착된 뷰렛에 가져가세요.',check:'burette-filled'},
+  {id:'titrate',title:'가상 적정을 진행하고 색 변화를 관찰하세요',instruction:'‘모의 적정 한 단계 진행’ 버튼을 눌러 시료에 용액이 조금씩 더해지는 모델을 실행합니다. 각 단계에서 상태 표시와 액체 색이 어떻게 달라지는지 관찰하세요.',why:'비타민 C가 반응하는 동안과 당량점 이후에는 아이오딘의 잔량이 달라져 전분 지시약의 색이 달라집니다.',hint:'가상 적정 단계를 다섯 차례 진행해 당량점 이후의 색 변화를 확인해 보세요.',check:'titration-done',action:'titrate',actionLabel:'모의 적정 한 단계 진행'}
+ ],
+ cell:[
+  {id:'beakers',title:'두 전해질 비커를 좌우에 배치하세요',instruction:'① 아연 이온 용액 비커를 실험대 왼쪽에 둡니다.\n② 구리 이온 용액 비커를 오른쪽에 둡니다.\n③ 두 비커가 서로 구분되도록 간격을 두세요.',why:'두 반쪽 전지는 서로 다른 전극 반응이 일어나는 공간입니다.',hint:'아연 비커가 왼쪽, 구리 비커가 오른쪽에 놓이도록 정렬해 보세요.',check:'cell-beakers'},
+  {id:'electrodes',title:'각 전극을 알맞은 비커에 놓으세요',instruction:'① 아연 전극을 ZnSO₄ 비커 안쪽에 놓습니다.\n② 구리 전극을 CuSO₄ 비커 안쪽에 놓습니다.\n③ 전극 이름과 비커의 용액 이름이 일치하는지 확인하세요.',why:'아연은 산화 전극, 구리는 환원 전극 역할을 하는 모형입니다.',hint:'전극을 해당 비커의 가운데 쪽으로 끌어오면 위치가 맞춰집니다.',check:'cell-electrodes'},
+  {id:'salt-bridge',title:'염다리를 두 비커 사이에 배치하세요',instruction:'염다리를 두 비커의 중간 위치에 놓습니다. 염다리가 양쪽 전해질을 이어 주는 모양인지 확인하세요.',why:'염다리는 이온 이동을 통해 두 반쪽 전지의 전하 균형을 유지하는 역할을 나타냅니다.',hint:'두 비커 사이의 가운데 지점에 염다리 아이콘을 옮겨 보세요.',check:'cell-bridge'},
+  {id:'black-lead',title:'검정 리드를 COM 단자와 아연 전극에 연결하세요',instruction:'① 검정 리드를 배치합니다.\n② 리드 안의 ‘연결하기’를 누릅니다.\n③ 멀티미터의 COM 단자를 먼저 누르고, 아연 전극의 집게 연결점을 누릅니다.',why:'검정 리드는 기준 단자(COM)와 아연 전극 쪽 연결을 나타냅니다.',hint:'연결 순서는 COM → Zn 전극입니다. 다른 단자를 선택하면 연결이 완료되지 않습니다.',check:'cell-black'},
+  {id:'red-lead',title:'빨강 리드를 V 단자와 구리 전극에 연결하세요',instruction:'① 빨강 리드의 ‘연결하기’를 누릅니다.\n② 멀티미터의 V 단자를 누르고, 구리 전극의 집게 연결점을 누릅니다.',why:'빨강 리드는 전위차를 측정하는 V 단자와 구리 전극 쪽 연결을 나타냅니다.',hint:'연결 순서는 V → Cu 전극입니다.',check:'cell-red'},
+  {id:'measure-cell',title:'회로 구성을 확인하고 전압 모델을 측정하세요',instruction:'전극, 염다리, 두 리드의 연결을 확인한 다음 ‘전압 모델 측정’을 누릅니다. 측정 표시창에 나타나는 값을 읽어 보세요.',why:'두 전극 사이의 전위차가 전지 전압으로 나타납니다. 화면의 수치는 교육용 모델값입니다.',hint:'구성 요소 중 하나라도 빠졌거나 연결이 바르지 않으면 측정 단계가 완료되지 않습니다.',check:'cell-measured',action:'measure-cell',actionLabel:'전압 모델 측정'}
+ ],
+ filter:[
+  {id:'filter-base',title:'여과 기둥과 여과액 비커를 배치하세요',instruction:'① 투명 여과 기둥을 실험대 위에 놓습니다.\n② 여과액을 받을 비커도 여과 기둥 아래쪽에 배치합니다.',why:'여과 기둥은 여과재가 들어가는 공간이고, 비커는 통과한 액체를 받는 용기입니다.',hint:'두 도구를 함께 꺼낸 뒤 서로 가까운 위치에 배치해 보세요.',check:'filter-base'},
+  {id:'cotton',title:'여과 기둥 아래쪽에 솜 층을 설치하세요',instruction:'솜 마개를 여과 기둥 안쪽에 끌어다 놓습니다. 여과재가 아래로 빠져나가지 않도록 받치는 층을 나타냅니다.',why:'솜은 다른 여과재가 기둥 아래로 빠져나가는 것을 줄이는 받침 역할을 합니다.',hint:'솜 아이콘을 투명 여과 기둥 위에 놓으면 내부 층으로 장착됩니다.',check:'filter-cotton'},
+  {id:'carbon',title:'활성탄 층을 추가하세요',instruction:'활성탄을 여과 기둥에 끌어다 놓습니다. 화면에서 솜 층 위에 활성탄 층이 추가되는지 확인하세요.',why:'활성탄은 표면에 일부 물질을 흡착할 수 있는 다공성 재료입니다.',hint:'이 모형은 층의 순서를 기록하므로 앞 단계의 솜 층을 먼저 설치해야 합니다.',check:'filter-carbon'},
+  {id:'sand',title:'모래 층을 추가하세요',instruction:'모래를 여과 기둥에 끌어다 놓아 활성탄 층 위에 배치합니다.',why:'모래층은 물속 입자를 물리적으로 포집하는 여과층을 나타냅니다.',hint:'활성탄 층이 설치된 후에 모래를 추가할 수 있습니다.',check:'filter-sand'},
+  {id:'gravel',title:'자갈 층을 가장 위에 추가하세요',instruction:'자갈을 여과 기둥에 끌어다 놓습니다. 내부 층이 아래에서부터 솜–활성탄–모래–자갈 순서인지 살펴보세요.',why:'입자 크기와 층의 배치는 여과 구조와 흐름에 영향을 줍니다.',hint:'여과재를 순서대로 넣어야 각 층을 구분해서 확인할 수 있습니다.',check:'filter-gravel'},
+  {id:'muddy-water',title:'탁한 물 시료 모형을 여과 기둥에 넣으세요',instruction:'탁한 물 시료를 여과 기둥 가까이 옮긴 뒤, 메뉴에서 ‘모형 시료 붓기’를 선택합니다.',why:'이 단계는 여과 전 시료가 여과층을 통과하는 상황을 단순화해 보여줍니다.',hint:'탁한 물 시료를 여과 기둥에 가까이 가져가면 시료 추가 메뉴가 열립니다.',check:'filter-water'},
+  {id:'meter',title:'탁도 비교기를 여과액 비커 옆에 놓으세요',instruction:'탁도 비교기를 여과액 비커 가까이에 배치합니다. 여과 전후의 상대적인 탁도를 비교할 준비를 합니다.',why:'외관의 맑기와 실제 용존 오염물질 제거는 서로 다른 문제이며, 탁도만으로 안전성을 판단할 수 없습니다.',hint:'측정 도구를 여과액 비커 옆으로 옮겨 보세요.',check:'filter-meter'},
+  {id:'filter-result',title:'여과 모델을 실행하고 결과를 확인하세요',instruction:'‘여과 모델 결과 보기’를 누르고 상대 탁도 변화를 살펴보세요. 결과는 실제 정수 성능이나 음용 안전성을 의미하지 않습니다.',why:'여과 전후의 상대 탁도 변화와 여과재 층의 기능을 개념적으로 비교합니다.',hint:'여과재 네 층과 탁한 물 시료가 모두 준비되어야 결과를 확인할 수 있습니다.',check:'filter-result',action:'filter-result',actionLabel:'여과 모델 결과 보기'}
+ ],
+ aspirin:[
+  {id:'aspirin-vessel',title:'반응 용기와 반응물 모형을 배치하세요',instruction:'① 반응 용기를 실험대에 놓습니다.\n② 반응물 A와 반응물 B 모형 카드를 함께 배치합니다.',why:'반응식에서 반응물과 생성물의 관계를 살펴보기 위한 개념 모형입니다.',hint:'반응물 카드는 실제 시약이 아니라 물질 이름을 나타내는 교육용 표식입니다.',check:'aspirin-objects'},
+  {id:'aspirin-mix',title:'두 반응물 모형을 반응 용기에 표시하세요',instruction:'반응물 A를 반응 용기 가까이 옮겨 ‘반응물 모형 추가’를 선택하고, 반응물 B에도 같은 작업을 합니다.',why:'두 반응물이 반응 용기에 모였다는 개념적 상태를 기록합니다.',hint:'실제 반응물 취급·혼합 방법을 재현하지 않습니다. 아이콘을 용기에 가까이 가져가 메뉴를 선택하세요.',check:'aspirin-reactants'},
+  {id:'aspirin-cooling',title:'냉각 용기를 반응 용기 가까이에 배치하세요',instruction:'냉각 용기를 반응 용기 옆에 놓고 ‘결정화 모델 보기’를 선택합니다.',why:'용액에서 고체 결정이 형성되는 결정화 개념을 시각화합니다.',hint:'반응 용기와 냉각 용기가 서로 가까이 있어야 결정화 모델 버튼을 사용할 수 있습니다.',check:'aspirin-crystallized',action:'aspirin-crystallize',actionLabel:'결정화 모델 보기'},
+  {id:'aspirin-filter',title:'깔때기를 결정 접시에 장착하세요',instruction:'① 결정 접시를 실험대에 배치합니다.\n② 여과 깔때기를 결정 접시 위로 끌어다 놓아 결합합니다.',why:'여과는 고체와 액체를 분리하는 과정의 개념을 보여줍니다.',hint:'깔때기를 결정 접시 가까이 끌어오면 위쪽에 장착됩니다.',check:'aspirin-filter'},
+  {id:'aspirin-result',title:'저울을 배치하고 생성물 모형 결과를 확인하세요',instruction:'전자저울을 결정 접시 가까이에 배치한 뒤 ‘생성물 모형 결과 기록’을 누릅니다.',why:'이론 생성량과 실제 회수량 사이에는 전환율과 분리 손실 등 여러 요인이 작용할 수 있습니다.',hint:'이 화면은 합성법이나 시약 조건을 안내하지 않습니다. 결과 비교 개념만 확인하세요.',check:'aspirin-result',action:'aspirin-result',actionLabel:'생성물 모형 결과 기록'}
+ ],
+ oscillating_br:[
+  {id:'osc-setup',title:'반응 비커와 스톱워치를 배치하세요',instruction:'반응 비커와 스톱워치를 실험대에 배치합니다. 두 도구가 모두 보이는지 확인하세요.',why:'비커는 색 변화를 관찰하는 용기이고, 스톱워치는 시간에 따른 변화를 기록하는 도구입니다.',hint:'두 도구를 보관대에서 꺼내 실험대 위에 놓으세요.',check:'osc-setup'},
+  {id:'osc-a',title:'반응 용액 A 모형을 비커에 추가하세요',instruction:'반응 용액 A를 반응 비커 가까이 옮기고, 메뉴에서 ‘모형 용액 추가’를 선택합니다.',why:'여러 반응 성분이 함께 작용하는 진동 반응의 구성 요소를 모형으로 표현합니다.',hint:'반응 용액은 실제 배합이 아닌 라벨형 모형입니다.',check:'osc-a'},
+  {id:'osc-b',title:'반응 용액 B 모형을 비커에 추가하세요',instruction:'반응 용액 B를 반응 비커 가까이 옮겨 ‘모형 용액 추가’를 선택합니다.',why:'서로 다른 반응 성분의 조합이 시간에 따른 상태 변화를 만든다는 점을 확인합니다.',hint:'A와 B가 모두 비커 안에 표시되어야 합니다.',check:'osc-b'},
+  {id:'osc-indicator',title:'전분 지시약 모형을 추가하세요',instruction:'전분 지시약을 반응 비커 가까이 옮겨 ‘지시약 모형 추가’를 선택합니다.',why:'색 변화는 반응계 안의 화학종 변화와 지시약의 상호작용을 시각적으로 보여줍니다.',hint:'전분 지시약은 마지막 구성 단계에서 추가합니다.',check:'osc-indicator'},
+  {id:'osc-run',title:'진동 색 변화 모델을 실행하고 관찰하세요',instruction:'‘색 변화 모델 시작’을 누릅니다. 여러 색 상태가 나타나는 과정을 살펴보고 시간 변화 그래프와 비교합니다.',why:'브릭스-라우셔 반응은 시간에 따라 상태가 주기적으로 달라지는 진동 반응의 예입니다.',hint:'모델 시간이 일정 수준 이상 진행되면 다음 단계가 열립니다.',check:'osc-run',action:'osc-run',actionLabel:'색 변화 모델 시작'}
+ ],
+ oscillating_ch:[
+  {id:'osc-setup',title:'반응 비커와 스톱워치를 배치하세요',instruction:'반응 비커와 스톱워치를 실험대에 배치합니다. 두 도구가 모두 보이는지 확인하세요.',why:'비커는 색 변화를 관찰하는 용기이고, 스톱워치는 시간에 따른 변화를 기록하는 도구입니다.',hint:'두 도구를 보관대에서 꺼내 실험대 위에 놓으세요.',check:'osc-setup'},
+  {id:'ch-mn',title:'망가니즈 용액 모형을 비커에 추가하세요',instruction:'망가니즈 용액 모형을 반응 비커 가까이 옮겨 ‘모형 용액 추가’를 선택합니다.',why:'망가니즈 화학종의 산화 상태가 달라질 때 나타나는 색 변화를 살펴보는 모형입니다.',hint:'실제 시약 조작이 아니라 화학종 상태를 표시하는 개념용 모형입니다.',check:'ch-mn'},
+  {id:'ch-red',title:'환원 용액 모형을 비커에 추가하세요',instruction:'환원 용액 모형을 반응 비커 가까이 옮겨 ‘모형 용액 추가’를 선택합니다.',why:'산화·환원 조건의 차이가 색 상태에 미치는 영향을 개념적으로 나타냅니다.',hint:'앞 단계의 망가니즈 용액 모형이 비커에 먼저 표시되어야 합니다.',check:'ch-red'},
+  {id:'ch-ph',title:'pH 지시 도구 모형을 비커에 추가하세요',instruction:'pH 지시 도구 모형을 반응 비커 가까이 옮겨 ‘지시 도구 추가’를 선택합니다.',why:'pH와 산화 상태 같은 반응 조건이 색 변화에 영향을 줄 수 있음을 보여줍니다.',hint:'pH 지시 도구는 반응 조건을 표시하는 모형입니다.',check:'ch-ph'},
+  {id:'ch-run',title:'화학 카멜레온 색 변화 모델을 실행하세요',instruction:'‘색 변화 모델 시작’을 누르고 보라색·파란색·초록색·노란색 상태가 어떻게 이어지는지 관찰합니다.',why:'망가니즈 화학종의 상태가 달라지면서 용액의 색이 달라지는 현상을 단순화한 모델입니다.',hint:'모델 시간이 일정 수준 이상 진행되면 다음 단계가 열립니다.',check:'osc-run',action:'osc-run',actionLabel:'색 변화 모델 시작'}
+ ]
+};
+
+const protocolRequiredTools={
+ 'sample-setup':['sampleFlask','whiteTile'],'mount-burette':['stand','burette'],'indicator':['starchDropper','sampleFlask'],'fill-burette':['iodineBottle','burette'],'titrate':['sampleFlask','burette'],
+ 'beakers':['znBeaker','cuBeaker'],'electrodes':['znElectrode','cuElectrode'],'salt-bridge':['saltBridge'],'black-lead':['blackLead','multimeter','znElectrode'],'red-lead':['redLead','multimeter','cuElectrode'],'measure-cell':['multimeter'],
+ 'filter-base':['filterColumn','cleanBeaker'],'cotton':['cotton','filterColumn'],'carbon':['carbon','filterColumn'],'sand':['sand','filterColumn'],'gravel':['gravel','filterColumn'],'muddy-water':['muddyWater','filterColumn'],'meter':['turbidityMeter','cleanBeaker'],'filter-result':['turbidityMeter'],
+ 'aspirin-vessel':['reactionVessel','reactantA','reactantB'],'aspirin-mix':['reactantA','reactantB','reactionVessel'],'aspirin-cooling':['coolingBath','reactionVessel'],'aspirin-filter':['crystalDish','filterFunnel'],'aspirin-result':['balance','crystalDish'],
+ 'osc-setup':['reactionBeaker','timer'],'osc-a':['solutionA','reactionBeaker'],'osc-b':['solutionB','reactionBeaker'],'osc-indicator':['starchIndicator','reactionBeaker'],
+ 'ch-mn':['manganeseSolution','reactionBeaker'],'ch-red':['reducingSolution','reactionBeaker'],'ch-ph':['phIndicator','reactionBeaker'],'ch-run':['timer','reactionBeaker'],'osc-run':['timer','reactionBeaker']
+};
+function activeProtocolSteps(){if(current==='oscillating')return protocolCatalog[chemMode==='ch'?'oscillating_ch':'oscillating_br'];return protocolCatalog[current]||[];}
+function getWorkspaceObject(type){return workspaceItems.find(item=>item.type===type);}
+function hasWorkspaceObject(type){return !!getWorkspaceObject(type);}
+function isObjectNear(typeA,typeB,max=24){const a=getWorkspaceObject(typeA),b=getWorkspaceObject(typeB);return !!(a&&b&&Math.hypot((a.x-b.x)*.82,a.y-b.y)<max);}
+function isAttached(childType,parentType){const child=getWorkspaceObject(childType),parent=getWorkspaceObject(parentType);return !!(child&&parent&&workspaceAttachments[child.uid]===parent.uid);}
+function hasAddition(receiverType,reagentType){const receiver=getWorkspaceObject(receiverType);return !!(receiver&&(workspaceAdditions[receiver.uid]||[]).some(a=>a.type===reagentType));}
+function hasLeadConnection(type){return Object.keys(workspaceConnections).some(uid=>getWorkspaceObjectByUid(uid)?.type===type);}
+function getWorkspaceObjectByUid(uidValue){return workspaceItems.find(item=>item.uid===uidValue);}
+function protocolCheck(check){
+ const d=protocolState.data||{};
+ switch(check){
+  case 'white-tile':return hasWorkspaceObject('sampleFlask')&&hasWorkspaceObject('whiteTile')&&isObjectNear('sampleFlask','whiteTile',22);
+  case 'burette-mounted':return isAttached('burette','stand');
+  case 'starch-added':return hasAddition('sampleFlask','starchDropper');
+  case 'burette-filled':return hasAddition('burette','iodineBottle');
+  case 'titration-done':return (d.titrationDrops||0)>=5;
+  case 'cell-beakers':{const z=getWorkspaceObject('znBeaker'),c=getWorkspaceObject('cuBeaker');return !!(z&&c&&z.x<c.x&&Math.abs(z.x-c.x)>20);}
+  case 'cell-electrodes':return isObjectNear('znBeaker','znElectrode',23)&&isObjectNear('cuBeaker','cuElectrode',23);
+  case 'cell-bridge':{const z=getWorkspaceObject('znBeaker'),c=getWorkspaceObject('cuBeaker'),b=getWorkspaceObject('saltBridge');if(!z||!c||!b)return false;return Math.hypot(b.x-(z.x+c.x)/2,b.y-(z.y+c.y)/2)<29;}
+  case 'cell-black':return hasLeadConnection('blackLead');
+  case 'cell-red':return hasLeadConnection('redLead');
+  case 'cell-measured':return cellMeasured&&cellSetup().length===0;
+  case 'filter-base':return hasWorkspaceObject('filterColumn')&&hasWorkspaceObject('cleanBeaker')&&isObjectNear('filterColumn','cleanBeaker',47);
+  case 'filter-cotton':return isAttached('cotton','filterColumn');
+  case 'filter-carbon':return isAttached('carbon','filterColumn');
+  case 'filter-sand':return isAttached('sand','filterColumn');
+  case 'filter-gravel':return isAttached('gravel','filterColumn');
+  case 'filter-water':return hasAddition('filterColumn','muddyWater');
+  case 'filter-meter':return isObjectNear('turbidityMeter','cleanBeaker',25);
+  case 'filter-result':return !!d.filterMeasured;
+  case 'aspirin-objects':return ['reactionVessel','reactantA','reactantB'].every(hasWorkspaceObject);
+  case 'aspirin-reactants':return hasAddition('reactionVessel','reactantA')&&hasAddition('reactionVessel','reactantB');
+  case 'aspirin-crystallized':return !!d.crystallized&&isObjectNear('reactionVessel','coolingBath',28);
+  case 'aspirin-filter':return isAttached('filterFunnel','crystalDish');
+  case 'aspirin-result':return !!d.aspirinRecorded&&isObjectNear('balance','crystalDish',27)&&isAttached('filterFunnel','crystalDish');
+  case 'osc-setup':return hasWorkspaceObject('reactionBeaker')&&hasWorkspaceObject('timer');
+  case 'osc-a':return hasAddition('reactionBeaker','solutionA');
+  case 'osc-b':return hasAddition('reactionBeaker','solutionB');
+  case 'osc-indicator':return hasAddition('reactionBeaker','starchIndicator');
+  case 'ch-mn':return hasAddition('reactionBeaker','manganeseSolution');
+  case 'ch-red':return hasAddition('reactionBeaker','reducingSolution');
+  case 'ch-ph':return hasAddition('reactionBeaker','phIndicator');
+  case 'osc-run':{const expected=current==='oscillating'&&chemMode==='ch'?['manganeseSolution','reducingSolution','phIndicator']:['solutionA','solutionB','starchIndicator'];return !!d.oscStarted&&expected.every(type=>hasAddition('reactionBeaker',type))&&Number((values.oscillating||[])[1]||0)>=12;}
+  default:return false;
+ }
+}
+function protocolStepReady(index){const steps=activeProtocolSteps();for(let i=0;i<=index;i++){if(!protocolCheck(steps[i].check))return false;}return true;}
+function renderProtocol(){
+ const panel=document.getElementById('protocolPanel');if(!panel)return;
+ const steps=activeProtocolSteps();if(!steps.length)return;
+ const firstIncomplete=steps.findIndex(step=>!protocolCheck(step.check));
+ if(firstIncomplete>=0&&protocolState.index>firstIncomplete)protocolState.index=firstIncomplete;
+ const idx=Math.min(protocolState.index,steps.length-1);
+ let doneCount=0;for(const step of steps){if(!protocolCheck(step.check))break;doneCount++;}
+ const percent=Math.round(doneCount/steps.length*100);
+ const count=document.getElementById('protocolCount'),pct=document.getElementById('protocolPercent'),fill=document.getElementById('protocolProgressFill'),dots=document.getElementById('protocolStepList');
+ if(count)count.textContent=`STEP ${idx+1} / ${steps.length}`;if(pct)pct.textContent=`${percent}% 완료`;if(fill)fill.style.width=percent+'%';
+ if(dots)dots.innerHTML=steps.map((step,i)=>`<span class="protocol-step-dot ${i===idx?'current':''} ${i<doneCount?'done':''}" title="${step.title}">${protocolCheck(step.check)?'✓':i+1}</span>`).join('');
+ const step=steps[idx],passed=protocolCheck(step.check),earlier=protocolStepReady(idx-1);
+ document.getElementById('protocolHeading').textContent=current==='oscillating'?(chemMode==='ch'?'화학 카멜레온 실험 노트':'브릭스-라우셔 실험 노트'):`${labs[current].title} 실험 노트`;
+ document.getElementById('protocolStepKicker').textContent=`STEP ${String(idx+1).padStart(2,'0')} · ${steps.length}단계`;
+ document.getElementById('protocolStepTitle').textContent=step.title;
+ document.getElementById('protocolInstruction').textContent=step.instruction;
+ const needed=protocolRequiredTools[step.id]||[];document.querySelectorAll('#toolList [data-tool]').forEach(card=>{const required=needed.includes(card.dataset.tool);card.classList.toggle('is-required',required);if(required)card.setAttribute('aria-label',toolByType(card.dataset.tool)[1]+' · 현재 단계 필요 도구');else card.removeAttribute('aria-label');});
+ const prev=document.getElementById('protocolPrev');if(prev)prev.disabled=idx===0;
+ document.getElementById('protocolWhy').innerHTML='<b>이 단계의 의미</b><br>'+step.why;
+ const checklist=document.getElementById('protocolChecklist');if(checklist){const tasks=step.instruction.split('\n').filter(Boolean);checklist.innerHTML=tasks.map((task,i)=>`<li class="${passed?'done':''}"><span class="check-dot">${passed?'✓':i+1}</span><span>${task.replace(/^[①②③]\s*/,'')}</span></li>`).join('');}
+ const hint=document.getElementById('protocolHint');hint.innerHTML='<b>힌트</b> · '+step.hint;
+ const hintButton=document.getElementById('protocolHintToggle');if(hintButton)hintButton.textContent=hint.hidden?'힌트 보기':'힌트 숨기기';
+ const feedback=document.getElementById('protocolFeedback');feedback.className='protocol-feedback'+(passed&&earlier?' ready':(!earlier?' warn':''));
+ feedback.textContent=passed&&earlier?'단계 완료! 필요한 조작이 확인되었습니다. 아래 ‘다음 단계’를 눌러 진행하세요.':!earlier?'앞선 단계의 배치나 조작이 바뀌었습니다. 이전 단계의 조건을 다시 확인하세요.':'아직 완료되지 않았습니다. 안내된 도구를 배치하거나 해당 조작을 수행하세요.';
+ const next=document.getElementById('protocolNext');if(next){next.disabled=!(passed&&earlier);next.textContent=idx===steps.length-1?'실험 완료 ✓':'다음 단계 →';}
+ const action=document.getElementById('protocolAction');if(action){if(step.action){action.hidden=false;action.textContent=(step.action==='osc-run'&&running)?'Ⅱ 일시 정지':step.actionLabel;action.dataset.protocolAction=step.action;}else{action.hidden=true;action.removeAttribute('data-protocol-action');}}
+ const completed=steps.every(st=>protocolCheck(st.check));if(completed){document.getElementById('protocolFeedback').textContent='모든 프로토콜 단계를 완료했습니다. 실험에서 관찰한 원리와 결과를 정리해 보세요.';document.getElementById('protocolFeedback').className='protocol-feedback ready';}
+}
+function initProtocol(){protocolState={index:0,data:{}};renderProtocol();}
+function protocolPrev(){if(protocolState.index>0){protocolState.index--;renderProtocol();benchStatus('이전 단계의 안내를 다시 확인할 수 있습니다.','info');}}
+function protocolNext(){const steps=activeProtocolSteps();if(!protocolStepReady(protocolState.index)){renderProtocol();return;}if(protocolState.index<steps.length-1){protocolState.index++;renderProtocol();benchStatus('다음 실험 단계가 열렸습니다. 오른쪽 실험 노트의 안내를 확인하세요.','ok');}else{renderProtocol();benchStatus('모든 단계가 완료되었습니다. 관찰 결과를 정리해 보세요.','ok');}}
+function protocolAction(action){
+ const data=protocolState.data;
+ if(action==='titrate'){
+  if(!protocolCheck('burette-filled')||!protocolCheck('starch-added')){benchStatus('뷰렛 준비와 전분 지시약 추가를 먼저 완료하세요.','warn');return;}
+  data.titrationDrops=(data.titrationDrops||0)+1;const flask=getWorkspaceObject('sampleFlask');if(flask)(workspaceAdditions[flask.uid]||=[]).push({type:'iodineBottle',action:'가상 적정 단계'});
+  values.vitamin[1]=Math.min(150,values.vitamin[1]+25);const inputs=document.querySelectorAll('#controls input');if(inputs[1])inputs[1].value=values.vitamin[1];const out=document.getElementById('out1');if(out)out.textContent=values.vitamin[1]+' %';draw();renderPlacedItems();benchStatus(`가상 적정 진행 ${data.titrationDrops}단계: 상태 표시와 용액의 색 변화를 확인하세요.`,'ok');
+ }else if(action==='measure-cell'){
+  if(!protocolCheck('cell-red')||!protocolCheck('cell-black')||cellSetup().length){benchStatus('전극·염다리·리드 연결을 모두 확인한 뒤 측정하세요.','warn');return;}
+  runWorkspaceAction();
+ }else if(action==='filter-result'){
+  if(!protocolCheck('filter-water')||!protocolCheck('filter-meter')){benchStatus('여과층, 시료, 탁도 비교기의 배치를 먼저 완료하세요.','warn');return;}
+  data.filterMeasured=true;draw();const r=labs.filter.update(values.filter||[3,50]);const state=document.getElementById('benchLiveState'),res=document.getElementById('benchLiveResult');if(state)state.textContent=r.state;if(res)res.textContent=r.result+' · 개념 모델';benchStatus('여과 모델 결과가 표시되었습니다. 이 결과는 실제 수질 검사나 음용 안전성 판단을 대신하지 않습니다.','ok');
+ }else if(action==='aspirin-crystallize'){
+  if(!isObjectNear('reactionVessel','coolingBath',28)){benchStatus('냉각 용기를 반응 용기 가까이에 배치하세요.','warn');return;}
+  data.crystallized=true;const state=document.getElementById('benchLiveState'),res=document.getElementById('benchLiveResult');if(state)state.textContent='결정화 모형';if(res)res.textContent='고체 결정 형성 개념 표시';benchStatus('결정화 개념 모형이 표시되었습니다. 실제 합성 조건을 나타내지는 않습니다.','ok');
+ }else if(action==='aspirin-result'){
+  if(!isObjectNear('balance','crystalDish',27)||!protocolCheck('aspirin-filter')){benchStatus('결정 접시 위에 여과 깔때기를 장착하고 저울을 가까이 배치하세요.','warn');return;}
+  data.aspirinRecorded=true;draw();benchStatus('생성물 모형 결과를 기록했습니다. 오른쪽 조작 변인의 이론값은 개념 계산값이며 실제 실험 수율이 아닙니다.','ok');
+ }else if(action==='osc-run'){
+  if(!protocolCheck(current==='oscillating'&&chemMode==='ch'?'ch-ph':'osc-indicator')){benchStatus('반응 비커의 모형 용액과 지시 도구를 먼저 준비하세요.','warn');return;}
+  if(!running){data.oscStarted=true;toggleRun();renderBenchActions();benchStatus('현재 단계에서 색 변화 모델을 시작했습니다. 일정 시간 이상 관찰하면 이 단계가 완료됩니다.','ok');}else{stop();renderBenchActions();benchStatus('모델을 일시 정지했습니다. 다시 시작해 관찰을 이어갈 수 있습니다.','info');}
+ }
+ renderProtocol();
+}
+function protocolRestart(){resetLab();initProtocol();}
+
+function attachedChildren(parentUid){return workspaceItems.filter(item=>workspaceAttachments[item.uid]===parentUid);}
+function tryDockObject(item,point){
+ const rules={burette:['stand'],cotton:['filterColumn'],carbon:['filterColumn'],sand:['filterColumn'],gravel:['filterColumn'],filterFunnel:['crystalDish']};
+ const parents=rules[item.type];if(!parents)return false;
+ let best=null,bestD=Infinity;
+ workspaceItems.forEach(candidate=>{if(candidate.uid===item.uid||!parents.includes(candidate.type))return;const dist=Math.hypot((candidate.x-point.x)*.82,candidate.y-point.y);if(dist<bestD){bestD=dist;best=candidate;}});
+ if(!best||bestD>27)return false;
+ if(best.type==='filterColumn'&&['cotton','carbon','sand','gravel'].includes(item.type)){
+  const order=['cotton','carbon','sand','gravel'];const installed=order.filter(type=>isAttached(type,'filterColumn'));const expected=order[installed.length];
+  if(item.type!==expected){benchStatus(`여과층 순서를 확인하세요. 현재 단계에서는 ${expected==='cotton'?'솜':expected==='carbon'?'활성탄':expected==='sand'?'모래':'자갈'} 층을 먼저 설치해야 합니다.`,'warn');return false;}
+ }
+ workspaceAttachments[item.uid]=best.uid;item.x=best.x;item.y=best.y;
+ if(item.type==='burette')benchStatus('뷰렛이 스탠드 고정부에 장착되었습니다. 조립된 장치를 확인하세요.','ok');
+ else if(best.type==='filterColumn')benchStatus(`${toolByType(item.type)[1]}이(가) 여과 기둥 내부 층으로 설치되었습니다.`,'ok');
+ else benchStatus('여과 깔때기가 결정 접시 위에 장착되었습니다.','ok');
+ return true;
+}
+
+/* Replace the original reagent menu with experiment-aware actions. */
+function showReagentMenu(reagentUid,receiverUid){
+ const surface=document.getElementById('benchSurface');if(!surface)return;surface.querySelector('.reagent-context')?.remove();
+ const reagent=workspaceItems.find(i=>i.uid===reagentUid),receiver=workspaceItems.find(i=>i.uid===receiverUid);if(!reagent||!receiver)return;
+ let actions=['모형 용액 추가'];
+ if(reagent.type==='iodineBottle'&&receiver.type==='burette')actions=['뷰렛 모형 채우기'];
+ else if(reagent.type==='starchDropper')actions=['지시약 한 방울 넣기'];
+ else if(reagent.type==='muddyWater')actions=['모형 시료 붓기'];
+ else if(reagent.type==='reactantA'||reagent.type==='reactantB')actions=['반응물 모형 추가'];
+ else if(reagent.type==='starchIndicator')actions=['지시약 모형 추가'];
+ else if(reagent.type==='phIndicator')actions=['지시 도구 추가'];
+ const menu=document.createElement('div');menu.className='reagent-context';menu.setAttribute('role','dialog');menu.setAttribute('aria-label','가상 시약 조작 선택');
+ menu.innerHTML=`<b>${toolByType(reagent.type)[1]} → ${toolByType(receiver.type)[1]}</b><small>가상 실험에서 표시할 개념 조작을 선택하세요.</small><div class="reagent-actions">${actions.map(a=>`<button type="button" data-reagent-action="${a}">${a}</button>`).join('')}<button type="button" class="cancel" data-reagent-action="취소">취소</button></div>`;
+ const x=Math.max(8,Math.min(surface.clientWidth-200,surface.clientWidth*receiver.x/100-88));const y=Math.max(8,Math.min(surface.clientHeight-150,surface.clientHeight*receiver.y/100+35));menu.style.left=x+'px';menu.style.top=y+'px';surface.append(menu);pendingReagentAction={reagentUid,receiverUid};
+}
+function applyReagentAction(action){
+ if(!pendingReagentAction)return;const {reagentUid,receiverUid}=pendingReagentAction;const reagent=workspaceItems.find(i=>i.uid===reagentUid),receiver=workspaceItems.find(i=>i.uid===receiverUid);pendingReagentAction=null;document.querySelector('.reagent-context')?.remove();if(action==='취소'||!reagent||!receiver)return;
+ (workspaceAdditions[receiverUid]||=[]).push({type:reagent.type,action});
+ if(current==='vitamin'&&reagent.type==='iodineBottle'&&receiver.type==='burette')benchStatus('아이오딘 용액 모형이 뷰렛에 준비되었습니다.','ok');
+ else if(reagent.type==='starchDropper')benchStatus('전분 지시약 모형이 시료 플라스크에 표시되었습니다.','ok');
+ else if(current==='filter'&&reagent.type==='muddyWater')benchStatus('탁한 물 시료 모형이 여과 기둥에 추가되었습니다.','ok');
+ else benchStatus(`${toolByType(reagent.type)[1]} 모형을 ${toolByType(receiver.type)[1]}에 표시했습니다.`,'ok');
+ renderPlacedItems();renderProtocol();
+}
+
+/* Render attached apparatus as assemblies instead of loose icons. */
+function objectMarkup(item){
+ const t=toolByType(item.type),label=t[1],additions=workspaceAdditions[item.uid]||[];
+ if(item.type==='stand'){
+  const mounted=attachedChildren(item.uid).some(c=>c.type==='burette');
+  return `<div class="object-art generic-art" style="position:relative;overflow:visible">${toolIllustration('stand')}${mounted?`<span class="mounted-burette">${toolIllustration('burette')}</span>`:''}</div><span class="object-label">${label}</span>${mounted?'<span class="addition-chip">뷰렛 장착 완료</span>':''}`;
+ }
+ if(item.type==='filterColumn'){
+  const types=attachedChildren(item.uid).map(c=>c.type);const bars=['gravel','sand','carbon','cotton'].filter(type=>types.includes(type)).map(type=>`<span class="filter-column-layer ${type}"></span>`).join('');
+  return `<div class="object-art" style="height:82px;width:78px;display:grid;place-items:center;position:relative"><div class="filter-column-assembly">${bars}</div></div><span class="object-label">${label}</span><span class="filter-column-status">${types.length?types.length+'개 층 설치됨':'층 설치 대기'}</span>${additions.length?'<span class="addition-chip">시료 모형 추가됨</span>':''}`;
+ }
+ if(item.type==='crystalDish'){
+  const mounted=attachedChildren(item.uid).some(c=>c.type==='filterFunnel');
+  return `<div class="object-art generic-art" style="position:relative;overflow:visible">${toolIllustration('crystalDish')}${mounted?'<span class="filter-funnel-mounted"></span>':''}</div><span class="object-label">${label}</span>${mounted?'<span class="addition-chip">깔때기 장착 완료</span>':''}`;
+ }
+ if(item.type==='znBeaker'||item.type==='cuBeaker'){
+  return `<div class="object-art beaker-art ${item.type}"><i></i><b>${item.type==='znBeaker'?'ZnSO₄':'CuSO₄'}</b></div><span class="object-label">${label}</span>`;
+ }
+ if(item.type==='znElectrode'||item.type==='cuElectrode')return `<div class="object-art electrode-art ${item.type}"><i class="clip-top"></i><i class="metal-strip"></i><b>${item.type==='znElectrode'?'Zn':'Cu'}</b></div><span class="object-label">${label}</span><button class="port electrode-port" data-port="clip" title="바나나 집게 연결점">●</button>`;
+ if(item.type==='multimeter')return `<div class="meter-art"><div class="meter-display" id="meterValue">— V</div><div class="meter-brand">DIGITAL MULTIMETER</div><div class="meter-dial">◉</div><button class="port meter-port port-v" data-port="V" title="빨강 리드 단자 V">V</button><button class="port meter-port port-com" data-port="COM" title="검정 리드 단자 COM">COM</button></div><span class="object-label">${label}</span>`;
+ if(item.type==='saltBridge')return `<div class="object-art salt-art"><i></i><b>K⁺ / NO₃⁻</b></div><span class="object-label">${label}</span>`;
+ if(item.type==='blackLead'||item.type==='redLead')return `<div class="lead-art ${item.type}"><span></span><span></span><i></i></div><button class="lead-select ${activeCableUid===item.uid?'selected':''}" data-lead="${item.uid}">${activeCableUid===item.uid?'연결 중':'연결하기'}</button><span class="object-label">${label}</span>`;
+ const art=toolIllustration(item.type);const additionsChip=additions.length?`<span class="addition-chip">${additions.length}회 조작 · 내용물 변화</span>`:'';
+ return `<div class="object-art generic-art type-${item.type}">${art}</div><span class="object-label">${label}</span>${additionsChip}`;
+}
+function renderPlacedItems(){
+ const surface=document.getElementById('benchSurface');if(!surface)return;
+ surface.querySelectorAll('.lab-object,.bench-empty,.cable-layer,.reagent-context').forEach(e=>e.remove());
+ const svg=document.createElementNS('http://www.w3.org/2000/svg','svg');svg.setAttribute('class','cable-layer');svg.setAttribute('id','cableLayer');svg.setAttribute('viewBox','0 0 1000 600');svg.setAttribute('preserveAspectRatio','none');surface.append(svg);
+ workspaceItems.filter(item=>!workspaceAttachments[item.uid]).forEach(item=>{
+  const el=document.createElement('div');el.className='lab-object '+(activeCableUid===item.uid?'is-active-cable':'');el.dataset.uid=item.uid;el.dataset.type=item.type;
+  const additions=workspaceAdditions[item.uid]||[];el.dataset.hasAdditions=additions.length?'true':'false';if(additions.length)el.style.setProperty('--liquid-color',additionColor(additions[additions.length-1].type));
+  el.style.left=item.x+'%';el.style.top=item.y+'%';el.innerHTML=objectMarkup(item);surface.append(el);
+ });
+ if(!workspaceItems.length){const empty=document.createElement('div');empty.className='bench-empty';empty.innerHTML='실험대가 비어 있습니다.<br><small>옆 보관대에서 도구를 끌어와 현재 단계의 작업을 수행하세요.</small>';surface.append(empty);}
+ drawWorkspaceConnections();
+}
+function renderBenchActions(){const el=document.getElementById('benchActions');if(el)el.innerHTML='<button class="bench-clear" type="button" id="benchClear">실험대 비우기</button>';}
+
+/* Step-aware drag completion: equipment can dock into real assemblies. */
+const originalPointerUpMarker="document.addEventListener('pointerup',e=>{";
+
+// Dedicated page entry: simulation.html?experiment=cell
+(function(){
+  const params=new URLSearchParams(window.location.search);
+  const requested=params.get('experiment');
+  const allowed=['vitamin','cell','filter','aspirin','oscillating'];
+  const chosen=allowed.includes(requested)?requested:'vitamin';
+  window.addEventListener('DOMContentLoaded',()=>{
+    document.getElementById('home')?.classList.remove('active');
+    document.getElementById('lab')?.classList.add('active');
+    openLab(chosen);
+    window.scrollTo({top:0,left:0,behavior:'instant'});
+  });
+})();
+</script>
+</body>
+</html>
